@@ -1,3 +1,10 @@
 .pio/
 .vscode/
 .claude/settings.local.json
+
+# 撮影素材と書き出した動画。GitHubは100MB超のファイルを拒否するので追跡しない
+movie/
+picture/
+*.mp4
+*.mov
+*.gif
