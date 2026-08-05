@@ -46,9 +46,13 @@ on Core2 the A/B/C buttons also work, via `wasTapped()`.
   decay, soft `tanhf` saturation), played with `playSfx(id, pitch)` — `pitch` just scales
   the playback sample rate, which is how the countdown reuses one clip at three pitches.
   Sine generation uses a rotating phasor, not per-sample `sinf`, to keep boot fast.
-- Screen: M5Canvas sprite (220×220, PSRAM) pushed at ~25fps. During PLAYING the screen
-  intentionally shows only elapsed time and lives — never drop/enemy positions, so the
-  player must watch the physical ring.
+- Screen: full-frame M5Canvas sprite (320×240, PSRAM). A 16-bit push of that size costs
+  ~30 ms on the SPI bus, which blocks `FastLED.show()`, so `renderScreen()` throttles
+  per state — 50 ms in CALIBRATION (animated), 100 ms elsewhere (the timer only has
+  0.1 s resolution). Raising these rates makes the LED ring stutter.
+  During PLAYING the screen intentionally shows only elapsed time, lives, and a
+  speed-ramp bar — never drop/enemy positions, so the player must watch the physical
+  ring. Colours come from the `COL_*` constants via the `col*()` helpers.
 - CALIBRATION also hosts a brightness slider along the bottom of the sprite
   (`SLIDER_*` constants, shared by the renderer and `handleBrightnessSlider()`).
   Touches below `SLIDER_HIT_TOP` drag the slider instead of advancing to READY;
