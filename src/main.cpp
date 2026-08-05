@@ -47,7 +47,10 @@ constexpr float DAMPING    = 2.0f;   // 速度減衰の基準値 [1/s]
 constexpr float REPULSION  = 6.0f;   // 水滴同士の反発の強さ
 constexpr float MIN_DIST   = 2.5f * TWO_PI / NUM_LEDS;
 constexpr float TILT_LPF   = 0.15f;
-constexpr float DROP_SIGMA = 0.65f;  // 1滴あたり約3個のLEDが光る幅
+// 光点の形。SIGMA が幅、EDGE_SHARP が縁の立ち方（1でガウス分布）。
+// 拡散板を使うと裾が伸びて縁が曖昧になるので、平頂・急峻の超ガウスにしてある
+constexpr float DROP_SIGMA      = 0.90f;
+constexpr float DROP_EDGE_SHARP = 2.50f;
 
 // ===================== ゲーム設定 =====================
 constexpr float    ENEMY_BASE_SPEED = 1.0f;   // 敵の初期速度 [rad/s]（1周約6秒）
@@ -492,7 +495,10 @@ void checkCollision(uint32_t now) {
 
 // ===================== LED 描画 =====================
 
-// posRad の位置に幅 sigma のグラデーション光点を加算描画する
+// posRad の位置に幅 sigma の光点を加算描画する。
+// 分布は超ガウス関数。DROP_EDGE_SHARP が 1 なら普通のガウス分布で、
+// 上げるほど中心が平らになり裾が急に落ちる。拡散板を通しても縁が残るのはこの形。
+// （ガウス分布のままでは、指数を変えても幅が変わるだけで裾の形が相似のまま残る）
 void addBlob(float posRad, float sigma, const CRGB& edge, const CRGB& center) {
   float centerLed = posRad / TWO_PI * NUM_LEDS * RING_DIR + RING_OFFSET_LED;
   int c0 = (int)floorf(centerLed);
@@ -500,7 +506,7 @@ void addBlob(float posRad, float sigma, const CRGB& edge, const CRGB& center) {
     int idx = ((c0 + k) % NUM_LEDS + NUM_LEDS) % NUM_LEDS;
     float dl = idx - centerLed;
     dl -= NUM_LEDS * roundf(dl / NUM_LEDS);
-    float w = expf(-dl * dl / (2.0f * sigma * sigma));
+    float w = expf(-powf(dl * dl / (2.0f * sigma * sigma), DROP_EDGE_SHARP));
     if (w < 0.02f) continue;
     uint8_t wb = (uint8_t)(w * 255.0f);
     CRGB c = blend(edge, center, wb);
