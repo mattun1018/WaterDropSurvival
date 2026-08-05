@@ -58,8 +58,8 @@ constexpr uint32_t START_GRACE_MS   = 800;    // 開始直後の無敵時間
 constexpr uint32_t COUNTDOWN_MS     = 3000;   // カウントダウンの長さ
 
 // ===================== 色 =====================
-const CRGB DROP_EDGE    = CRGB(0, 40, 220);
-const CRGB DROP_CENTER  = CRGB(90, 210, 255);
+const CRGB DROP_EDGE    = CRGB(0, 24, 228);
+const CRGB DROP_CENTER  = CRGB(60, 170, 255);
 const CRGB ENEMY_EDGE   = CRGB(120, 0, 0);
 const CRGB ENEMY_CENTER = CRGB(255, 20, 0);
 
@@ -119,7 +119,7 @@ constexpr int SCR_H = 240;
 int scrX = 0, scrY = 0;
 
 // 配色。暗い紺をベースに、水滴のシアンと敵の赤だけを効かせる
-constexpr uint8_t COL_ACCENT_R = 90,  COL_ACCENT_G = 210, COL_ACCENT_B = 255;
+constexpr uint8_t COL_ACCENT_R = 72,  COL_ACCENT_G = 188, COL_ACCENT_B = 255;
 constexpr uint8_t COL_DEEP_R   = 0,   COL_DEEP_G   = 90,  COL_DEEP_B   = 190;
 constexpr uint8_t COL_TEXT_R   = 236, COL_TEXT_G   = 243, COL_TEXT_B   = 255;
 constexpr uint8_t COL_SUB_R    = 116, COL_SUB_G    = 136, COL_SUB_B    = 164;
@@ -625,27 +625,26 @@ void renderScreen(uint32_t now) {
         canvas.drawString("TOUCH RING TO START", cx, 40);
       }
 
-      // リングのミラー表示。実物と同じ60個の点を並べるので、
-      // 光っている位置がLEDのどこに当たるか数えて確かめられる
+      // リングのミラー表示。明るさを計算し直さず、この直前に renderLeds() が作った
+      // LEDバッファをそのまま描く。水滴が重なって加算された分もそのまま出る
       const int ringCy = 116;
       const int r      = 58;
       for (int i = 0; i < NUM_LEDS; ++i) {
-        float a = i * TWO_PI / NUM_LEDS;
+        // LED番号iを置く角度は addBlob の写像の逆。RING_OFFSET_LED を打ち消して
+        // 傾きに対する本来の向きで描かないと、位置合わせの基準にならない
+        float a = (i - RING_OFFSET_LED) * RING_DIR * TWO_PI / NUM_LEDS;
         int   x = cx + (int)(cosf(a) * r);
         int   y = ringCy + (int)(sinf(a) * r);
 
-        // その位置に一番近い水滴の距離から明るさを決める
-        float best = PI;
-        for (int d = 0; d < NUM_DROPS; ++d) {
-          if (!drops[d].alive) continue;
-          float ad = fabsf(angleDiff(a, drops[d].pos));
-          if (ad < best) best = ad;
-        }
-        float w = expf(-best * best / (2.0f * 0.10f));
-        if (w > 0.05f) {
-          canvas.fillCircle(x, y, 4, colAccent((uint8_t)(60 + 195 * w)));
-        } else {
+        const CRGB& c = leds[i];
+        uint8_t v = c.r > c.g ? c.r : c.g;
+        if (c.b > v) v = c.b;
+
+        if (v < 8) {
           canvas.fillCircle(x, y, 1, canvas.color565(30, 46, 70));
+        } else {
+          // 画面は白より明るくできないので、重なりの強さは点の大きさでも表す
+          canvas.fillCircle(x, y, 2 + v * 2 / 255, canvas.color565(c.r, c.g, c.b));
         }
       }
 
