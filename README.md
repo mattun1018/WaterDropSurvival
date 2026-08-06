@@ -26,9 +26,10 @@ ring in your hands is the only display that matters.
 
 ![The drops splitting](docs/presentation/diagrams/split_mechanic.gif)
 
-The drops are six independent objects, not one bar of light. The pull toward the lowest
-point vanishes at *two* places on a ring: the bottom, where a drop is stable, and the point
-exactly opposite, where it is balanced but unstable.
+The drops are six independent objects, not one bar of light. Tilting the disc turns the ring
+into a landscape with a valley and a hill: the lowest point is the valley floor where drops
+settle, and the point directly opposite is the top of the hill, where a drop is balanced but
+the smallest nudge sends it rolling down one side or the other.
 
 So if your drops are bunched together and you flip the disc to the opposite direction, the
 cluster lands on that unstable point with nothing telling it which way to go — some drops

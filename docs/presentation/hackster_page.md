@@ -49,16 +49,18 @@ The drops are simulated as six independent objects. Each one is pulled toward wh
 of the ring is lowest, each has its own drag, and each pushes away from its neighbours so
 they never merge into a single mass. That choice is what gives the game its depth.
 
-On a ring, the pull toward the bottom disappears in **two** places: the lowest point, where
-a drop settles, and the point exactly opposite, where a drop is balanced but unstable.
+Tilting the disc turns the ring into a landscape with a valley and a hill. The lowest point
+is the valley floor, where drops gather and settle. The point directly opposite is the top
+of the hill. A drop sitting exactly on that peak is balanced, pulled neither way — but the
+smallest nudge sends it rolling down one side or the other.
 
 > **[IMAGE / GIF]** `gif/split_mechanic.gif`
 
-So when your drops are bunched together and you need them on the far side of the ring, the
-obvious move — tilt straight across — is the wrong one. The cluster lands on that unstable
-point with nothing telling it which way to go. The small differences between the drops
-decide instead: some roll clockwise, some counter-clockwise, and your six lives end up
-scattered around the ring with the hunter loose among them.
+So when your drops are bunched together and you want them on the far side of the ring, the
+obvious move — **tilt straight to the opposite side** — backfires. The cluster lands right
+on top of that hill with nothing to decide which way it should roll. The small differences
+between the drops decide instead: some roll clockwise, some counter-clockwise, and your six
+lives end up scattered around the ring with the hunter loose among them.
 
 Rotate the disc instead of flipping it, and the low point sweeps around the ring, carrying
 the whole cluster together.
