@@ -1,83 +1,118 @@
-# circleLED — 水滴サバイバルゲーム
+# Water Drop Survival
 
-M5Stack CoreS3 と WS2812B 60連リングLEDで遊ぶ傾き操作ゲーム。
-本体を傾けて青い水滴たちを動かし、リングを動き回る赤い敵から逃げ続ける。
-敵に当たると水滴が1つ減り、全滅でゲームオーバー。生存秒数を競う。
+A physical game you play by tilting a disc in your hands. Six blue drops of light slosh
+around a ring of 60 LEDs like water, and a red hunter circles the ring trying to catch them.
+Survive as long as you can.
 
-## ハードウェア
+Built on an M5Stack Core2. [日本語版はこちら](README.ja.md).
 
-- M5Stack CoreS3 または M5Stack Core2
-- WS2812B LED × 60（円形に配置）
-- 接続（Port A・赤いコネクタ）
-  - データ入力（LED DIN）→ CoreS3 なら **G1**、Core2 なら **G33**
-    （どちらも Port A の SCL 側＝Groveコネクタの同じ位置なので、ケーブルは挿し替えるだけでよい）
-  - 5V → LED 5V
-  - GND → LED GND
+![Water Drop Survival](docs/images/hero.jpg)
 
-### 電源についての注意
+**Video demo:** https://youtu.be/onYUEfmqdL8
 
-WS2812B 60個は全点灯・最大輝度で約3.6A流れます。本プロジェクトは本体の Port A から
-5Vを取る前提のため、コード側で輝度の既定を約25%（`BRIGHTNESS_DEFAULT = 64`）、
-スライダーの上限を約38%（`BRIGHTNESS_MAX = 96`）に制限し、さらに
-`FastLED.setMaxPowerInVoltsAndMilliamps(5, 500)` で電流を抑えています。
-Port A の5Vは PMIC 経由の昇圧出力で、USB直結ほどの電流は取れません。
-これ以上明るくしたい場合はLED用に外部5V電源を用意し（GNDはM5と共通に接続）、
-これらの値を緩めてください。
+## How it plays
 
-## ビルド・書き込み
+Tilt the disc and gravity pulls the drops toward the lowest point of the ring, exactly the
+way water would. The red hunter roams the ring on its own and speeds up the longer you
+last. Touching it costs you a drop. Lose all six and the run is over; your score is how
+long you survived.
 
-機種ごとにビルド環境を分けてある（既定は CoreS3）。
+The screen shows only the elapsed time and your remaining lives — never a position. The
+ring in your hands is the only display that matters.
+
+![In hands](docs/images/in_hands.jpg)
+
+### The mechanic that makes it a game
+
+![The drops splitting](docs/presentation/diagrams/split_mechanic.gif)
+
+The drops are six independent objects, not one bar of light. The pull toward the lowest
+point vanishes at *two* places on a ring: the bottom, where a drop is stable, and the point
+exactly opposite, where it is balanced but unstable.
+
+So if your drops are bunched together and you flip the disc to the opposite direction, the
+cluster lands on that unstable point with nothing telling it which way to go — some drops
+roll clockwise, some roll counter-clockwise, and your six lives end up scattered around the
+ring with the hunter loose among them.
+
+Rotate the disc instead of flipping it and the low point sweeps around, carrying the whole
+cluster together. Learning to turn rather than flip is the real skill, and it was never
+written in as a rule — it falls out of the physics.
+
+## Hardware
+
+| Part | Detail |
+|---|---|
+| Controller | M5Stack Core2 x 1 |
+| Light | WS2812B 60-LED ring x 1 |
+| Cable | Grove cable into Port A |
+| Magnets | 6 mm diameter x 2.5 mm thick x 8 |
+| Enclosure | 3D printed in PLA, two parts |
+| Size | 260 x 200 mm overall, including the side grips |
+
+Only the controller and the LED ring are electronics. Everything else is printed.
+
+### Wiring
+
+Three wires from Port A to the ring. Nothing else.
+
+| Port A | Ring |
+|---|---|
+| **G33** (Core2) / **G1** (CoreS3) | DIN |
+| 5V | 5V |
+| GND | GND |
+
+Both boards use the SCL-side pin of Port A, so the same Grove cable works on either one.
+
+![Internals](docs/images/internals.jpg)
+
+## The lid is the diffuser
+
+![Bare LEDs versus the printed white layer](docs/images/diffuser.jpg)
+
+The lid is printed as a **single two-colour job on a Bambu Lab H2C** — a black body with a
+thin white ring printed into it. That white section is the diffuser. There is no separate
+part to buy or fit.
+
+**Print the lid in two colours.** A single-colour lid loses the white layer, and with it
+the effect the whole design depends on: bare WS2812Bs read as sixty separate dots, not as
+flowing water.
+
+![Parts](docs/images/parts.jpg)
+
+STL files are in [`models/`](models): `circleLEDbottom.stl` and `circleLEDtop.stl`.
+The eight magnets hold the lid to the base, so the whole thing opens without tools.
+
+## Firmware
+
+PlatformIO, Arduino framework. All the logic is in a single file, `src/main.cpp`.
 
 ```sh
-# CoreS3
-pio run                                   # ビルド
-pio run -t upload                         # 書き込み
-
-# Core2
-pio run -e m5stack-core2                  # ビルド
-pio run -e m5stack-core2 -t upload        # 書き込み
-
-pio device monitor                        # シリアルモニタ (115200bps)
+pio run -t upload                    # M5Stack Core2 (default)
+pio run -e m5stack-cores3 -t upload  # M5Stack CoreS3
+pio device monitor                   # serial, 115200 baud
 ```
 
-Core2 は画面下の A/B/C ボタンでも画面を進められる（CoreS3 は物理ボタンが無いためタッチのみ）。
+On first boot the device starts in a calibration screen: tilt it and rotate the ring
+physically until the light lines up with the way you tilt. Touch the ring area to continue.
+The brightness slider along the bottom of that screen changes the LED brightness live.
 
-## ゲームの流れ
+Brightness is capped in firmware because the ring is powered from Port A's 5V rail, which
+supplies less current than a USB port would. Raise `BRIGHTNESS_MAX` only if you add an
+external 5V supply.
 
-1. **CALIBRATION**（起動直後）— 水滴が傾きに反応して流れる。傾けた方向と光る位置が
-   合うように本体・リングの向きを物理的に調整する。画面下部のスライダーで輝度を変更でき、
-   リングの表示部分をタッチすると次へ進む（輝度は再起動すると既定値に戻る）
-2. **タイトル** — タッチでスタート
-3. **カウントダウン（3秒）** — 敵の出現位置がLED上で点滅予告される。水滴を逃がしておく
-4. **プレイ** — 画面には経過秒数と残機のみ。LEDリングを見て遊ぶ
-5. **ゲームオーバー** — 記録とベスト表示。タッチでタイトルへ
+## How it works
 
-## 効果音
+[`docs/presentation/architecture.md`](docs/presentation/architecture.md) covers the system
+diagram, how the IMU reading becomes a direction, the drop physics, the game state flow,
+and why the light profile had to change once a diffuser was added.
 
-本体スピーカーから鳴る。矩形波のビープではなく、倍音を個別に減衰させて重ねた
-鐘・木琴寄りの音を起動時にPCM合成している（`buildSfx()`）。音量は控えめ。
+## Repository layout
 
-| 場面 | 音 |
-|---|---|
-| 画面をタッチ | 木琴のような短い一音 |
-| カウントダウン 3/2/1 | 鐘。数字が減るごとに音程が上がる |
-| ゲーム開始 | Aメジャーの和音がゆっくり立ち上がる |
-| 水滴を失う | 低く短く沈む音 |
-| ゲームオーバー | Dマイナーの下降。余韻を長めに |
-| 自己ベスト更新 | Dメジャーの上昇アルペジオ |
-
-音量は `SFX_VOLUME`、音色は `P_BELL` / `P_WOOD` / `P_SOFT` の倍音表で調整する。
-
-## 調整用の定数（src/main.cpp 冒頭）
-
-| 定数 | 意味 |
-|---|---|
-| `ENEMY_BASE_SPEED` | 敵の初期速度 |
-| `ENEMY_ACCEL` | 敵の加速（1秒あたり） |
-| `HIT_DIST` | 当たり判定の広さ |
-| `INVINCIBLE_MS` | 被弾後の無敵時間 |
-| `NUM_DROPS` | 水滴（残機）の数 |
-| `ACCEL_GAIN` / `DAMPING` | 水滴の機敏さ・粘り気 |
-| `IMU_X_SIGN` / `IMU_Y_SIGN` | 傾きの反応が逆のとき反転 |
-| `BRIGHTNESS_DEFAULT` | 起動時の輝度 |
-| `BRIGHTNESS_MAX` | キャリブレーション画面のスライダーで設定できる上限 |
+```
+src/main.cpp        firmware — physics, game, screen, sound
+models/             STL files for the two printed parts
+docs/presentation/  system diagrams and the technical write-up
+docs/images/        photos used in this README
+platformio.ini      two build environments: Core2 and CoreS3
+```

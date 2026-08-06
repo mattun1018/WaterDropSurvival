@@ -47,7 +47,10 @@ constexpr float DAMPING    = 2.0f;   // 速度減衰の基準値 [1/s]
 constexpr float REPULSION  = 6.0f;   // 水滴同士の反発の強さ
 constexpr float MIN_DIST   = 2.5f * TWO_PI / NUM_LEDS;
 constexpr float TILT_LPF   = 0.15f;
-constexpr float DROP_SIGMA = 0.65f;  // 1滴あたり約3個のLEDが光る幅
+// 光点の形。SIGMA が幅、EDGE_SHARP が縁の立ち方（1でガウス分布）。
+// 拡散板を使うと裾が伸びて縁が曖昧になるので、平頂・急峻の超ガウスにしてある
+constexpr float DROP_SIGMA      = 0.90f;
+constexpr float DROP_EDGE_SHARP = 2.50f;
 
 // ===================== ゲーム設定 =====================
 constexpr float    ENEMY_BASE_SPEED = 1.0f;   // 敵の初期速度 [rad/s]（1周約6秒）
@@ -58,8 +61,8 @@ constexpr uint32_t START_GRACE_MS   = 800;    // 開始直後の無敵時間
 constexpr uint32_t COUNTDOWN_MS     = 3000;   // カウントダウンの長さ
 
 // ===================== 色 =====================
-const CRGB DROP_EDGE    = CRGB(0, 40, 220);
-const CRGB DROP_CENTER  = CRGB(90, 210, 255);
+const CRGB DROP_EDGE    = CRGB(0, 24, 228);
+const CRGB DROP_CENTER  = CRGB(60, 170, 255);
 const CRGB ENEMY_EDGE   = CRGB(120, 0, 0);
 const CRGB ENEMY_CENTER = CRGB(255, 20, 0);
 
@@ -110,17 +113,27 @@ struct SfxClip {
 SfxClip sfx[SFX_NUM];
 
 // ===================== 画面表示 =====================
+// スプライトは画面全面。320x240を16bitで転送すると1枚あたり約30msかかるため、
+// 更新頻度は状態ごとに変える（プレイ中は表示が0.1秒刻みなので10fpsで足りる）。
+// ここをケチらないとLEDリングの更新が転送待ちで途切れる。
 M5Canvas canvas(&M5.Display);
-constexpr int      SCR_SIZE     = 220;
-constexpr uint32_t SCR_INTERVAL = 40;  // 約25fps
+constexpr int SCR_W = 320;
+constexpr int SCR_H = 240;
 int scrX = 0, scrY = 0;
+
+// 配色。暗い紺をベースに、水滴のシアンと敵の赤だけを効かせる
+constexpr uint8_t COL_ACCENT_R = 72,  COL_ACCENT_G = 188, COL_ACCENT_B = 255;
+constexpr uint8_t COL_DEEP_R   = 0,   COL_DEEP_G   = 90,  COL_DEEP_B   = 190;
+constexpr uint8_t COL_TEXT_R   = 236, COL_TEXT_G   = 243, COL_TEXT_B   = 255;
+constexpr uint8_t COL_SUB_R    = 116, COL_SUB_G    = 136, COL_SUB_B    = 164;
+constexpr uint8_t COL_DANGER_R = 255, COL_DANGER_G = 82,  COL_DANGER_B = 62;
 
 // キャリブレーション画面の輝度スライダー（スプライト内座標）。
 // 描画と当たり判定で共有するのでここに置く。
-constexpr int SLIDER_X0      = 24;
-constexpr int SLIDER_X1      = SCR_SIZE - 24;
-constexpr int SLIDER_Y       = 198;
-constexpr int SLIDER_HIT_TOP = 168;  // これより下へのタッチはスライダー操作とみなす
+constexpr int SLIDER_X0      = 62;
+constexpr int SLIDER_X1      = SCR_W - 62;
+constexpr int SLIDER_Y       = 220;
+constexpr int SLIDER_HIT_TOP = 190;  // これより下へのタッチはスライダー操作とみなす
 
 // ===================== 状態 =====================
 struct Drop {
@@ -151,8 +164,9 @@ uint32_t invincibleUntilMs = 0;
 float    survivedSec = 0.0f;
 float    bestSec = 0.0f;
 
-int      lastCountTick = 0;  // カウントダウンの読み上げ済み数字
-uint32_t bestFanfareMs = 0;  // 自己ベスト演出を鳴らす時刻（0なら予約なし）
+int      lastCountTick = 0;      // カウントダウンの読み上げ済み数字
+uint32_t bestFanfareMs = 0;      // 自己ベスト演出を鳴らす時刻（0なら予約なし）
+bool     lastWasBest   = false;  // 直前のゲームがベスト更新だったか（結果画面の表示用）
 
 // ===================== 効果音の合成 =====================
 
@@ -404,9 +418,9 @@ void setup() {
 
   M5.Display.fillScreen(TFT_BLACK);
   canvas.setColorDepth(16);
-  canvas.createSprite(SCR_SIZE, SCR_SIZE);
-  scrX = (M5.Display.width() - SCR_SIZE) / 2;
-  scrY = (M5.Display.height() - SCR_SIZE) / 2;
+  canvas.createSprite(SCR_W, SCR_H);
+  scrX = (M5.Display.width() - SCR_W) / 2;
+  scrY = (M5.Display.height() - SCR_H) / 2;
 
   resetDrops(0.0f, TWO_PI / NUM_DROPS);
   state = GameState::CALIBRATION;
@@ -481,7 +495,10 @@ void checkCollision(uint32_t now) {
 
 // ===================== LED 描画 =====================
 
-// posRad の位置に幅 sigma のグラデーション光点を加算描画する
+// posRad の位置に幅 sigma の光点を加算描画する。
+// 分布は超ガウス関数。DROP_EDGE_SHARP が 1 なら普通のガウス分布で、
+// 上げるほど中心が平らになり裾が急に落ちる。拡散板を通しても縁が残るのはこの形。
+// （ガウス分布のままでは、指数を変えても幅が変わるだけで裾の形が相似のまま残る）
 void addBlob(float posRad, float sigma, const CRGB& edge, const CRGB& center) {
   float centerLed = posRad / TWO_PI * NUM_LEDS * RING_DIR + RING_OFFSET_LED;
   int c0 = (int)floorf(centerLed);
@@ -489,7 +506,7 @@ void addBlob(float posRad, float sigma, const CRGB& edge, const CRGB& center) {
     int idx = ((c0 + k) % NUM_LEDS + NUM_LEDS) % NUM_LEDS;
     float dl = idx - centerLed;
     dl -= NUM_LEDS * roundf(dl / NUM_LEDS);
-    float w = expf(-dl * dl / (2.0f * sigma * sigma));
+    float w = expf(-powf(dl * dl / (2.0f * sigma * sigma), DROP_EDGE_SHARP));
     if (w < 0.02f) continue;
     uint8_t wb = (uint8_t)(w * 255.0f);
     CRGB c = blend(edge, center, wb);
@@ -542,130 +559,244 @@ void renderLeds(uint32_t now) {
 
 // ===================== 画面描画 =====================
 
-void drawLives(int cx, int y) {
-  for (int i = 0; i < aliveCount; ++i) {
-    int x = cx - (aliveCount - 1) * 10 + i * 20;
-    canvas.fillCircle(x, y, 6, canvas.color565(90, 210, 255));
+uint16_t colAccent(uint8_t scale = 255) {
+  return canvas.color565(COL_ACCENT_R * scale / 255, COL_ACCENT_G * scale / 255,
+                         COL_ACCENT_B * scale / 255);
+}
+uint16_t colDeep()   { return canvas.color565(COL_DEEP_R, COL_DEEP_G, COL_DEEP_B); }
+uint16_t colText()   { return canvas.color565(COL_TEXT_R, COL_TEXT_G, COL_TEXT_B); }
+uint16_t colSub()    { return canvas.color565(COL_SUB_R, COL_SUB_G, COL_SUB_B); }
+uint16_t colDanger() { return canvas.color565(COL_DANGER_R, COL_DANGER_G, COL_DANGER_B); }
+
+// 上から下へ暗くなる背景。8pxの帯で塗るので毎フレーム描いても軽い
+void drawBackground() {
+  for (int y = 0; y < SCR_H; y += 8) {
+    float f = (float)y / SCR_H;
+    canvas.fillRect(0, y, SCR_W, 8,
+                    canvas.color565((uint8_t)(11 - 8 * f),
+                                    (uint8_t)(18 - 13 * f),
+                                    (uint8_t)(34 - 23 * f)));
+  }
+}
+
+// 水滴の形（下の丸＋上向きの三角）。残機表示とタイトルの装飾で使う
+void drawDropIcon(int x, int y, int r, uint16_t col) {
+  canvas.fillCircle(x, y + r / 2, r, col);
+  canvas.fillTriangle(x - r + 1, y + r / 2, x + r - 1, y + r / 2, x, y - r - r / 2, col);
+}
+
+// 残機。失った分も薄い枠で残し、あと何回やられると終わりかを見せる
+void drawLives(int cx, int y, bool blinkOff) {
+  const int pitch = 26;
+  const int x0    = cx - (NUM_DROPS - 1) * pitch / 2;
+  for (int i = 0; i < NUM_DROPS; ++i) {
+    int x = x0 + i * pitch;
+    if (i < aliveCount) {
+      if (!blinkOff) drawDropIcon(x, y, 7, colAccent());
+    } else {
+      canvas.drawCircle(x, y + 3, 7, canvas.color565(40, 52, 70));
+    }
+  }
+}
+
+// 見出しの下に敷く細い区切り線。中央が明るく端で消える
+void drawDivider(int cx, int y, int halfWidth) {
+  for (int i = -halfWidth; i <= halfWidth; ++i) {
+    uint8_t v = (uint8_t)(255 - 255 * abs(i) / halfWidth);
+    canvas.drawPixel(cx + i, y, colAccent(v / 3));
   }
 }
 
 void renderScreen(uint32_t now) {
+  // 転送が重いので、動きのある画面だけ細かく更新する
+  const uint32_t interval = (state == GameState::CALIBRATION) ? 50 : 100;
   static uint32_t lastDraw = 0;
-  if (now - lastDraw < SCR_INTERVAL) return;
+  if (now - lastDraw < interval) return;
   lastDraw = now;
 
-  canvas.fillSprite(TFT_BLACK);
+  drawBackground();
   canvas.setTextDatum(textdatum_t::middle_center);
 
-  const int cx = SCR_SIZE / 2;
-  const int cy = SCR_SIZE / 2;
+  const int cx = SCR_W / 2;
+  const int cy = SCR_H / 2;
   char buf[32];
 
   switch (state) {
     case GameState::CALIBRATION: {
-      // 画面にリングをミラー表示。LEDと同じ位置が光るように物理調整する。
-      // 下部の輝度スライダーと重ならないよう、リングは上寄せで小さめに描く
-      const int ringCy = 88;
-      const int r      = 70;
-      canvas.drawCircle(cx, ringCy, r, canvas.color565(0, 60, 120));
-      canvas.drawCircle(cx, ringCy, r + 1, canvas.color565(0, 40, 80));
-
-      for (int i = 0; i < NUM_DROPS; ++i) {
-        if (!drops[i].alive) continue;
-        int x = cx + (int)(cosf(drops[i].pos) * r);
-        int y = ringCy + (int)(sinf(drops[i].pos) * r);
-        canvas.fillCircle(x, y, 6, canvas.color565(90, 210, 255));
-        canvas.drawCircle(x, y, 6, canvas.color565(0, 80, 220));
-      }
-
-      // 傾きインジケータ：ボールが低い側へ転がる水準器風
-      canvas.drawCircle(cx, ringCy, 12, TFT_DARKGREY);
-      int bx = cx + (int)(tiltX * (r - 22));
-      int by = ringCy + (int)(tiltY * (r - 22));
-      canvas.fillCircle(bx, by, 7, TFT_WHITE);
-
-      canvas.setFont(&fonts::Font2);
-      canvas.setTextColor(TFT_DARKGREY);
-      canvas.drawString("CALIBRATION", cx, ringCy - 30);
+      canvas.setFont(&fonts::FreeSansBold9pt7b);
+      canvas.setTextColor(colSub());
+      canvas.drawString("CALIBRATION", cx, 18);
       if ((now / 600) % 2 == 0) {
-        canvas.setTextColor(TFT_LIGHTGREY);
-        canvas.drawString("TOUCH RING TO START", cx, ringCy + 30);
+        canvas.setTextColor(colAccent(200));
+        canvas.drawString("TOUCH RING TO START", cx, 40);
       }
+
+      // リングのミラー表示。明るさを計算し直さず、この直前に renderLeds() が作った
+      // LEDバッファをそのまま描く。水滴が重なって加算された分もそのまま出る
+      const int ringCy = 116;
+      const int r      = 58;
+      for (int i = 0; i < NUM_LEDS; ++i) {
+        // LED番号iを置く角度は addBlob の写像の逆。RING_OFFSET_LED を打ち消して
+        // 傾きに対する本来の向きで描かないと、位置合わせの基準にならない
+        float a = (i - RING_OFFSET_LED) * RING_DIR * TWO_PI / NUM_LEDS;
+        int   x = cx + (int)(cosf(a) * r);
+        int   y = ringCy + (int)(sinf(a) * r);
+
+        const CRGB& c = leds[i];
+        uint8_t v = c.r > c.g ? c.r : c.g;
+        if (c.b > v) v = c.b;
+
+        if (v < 8) {
+          canvas.fillCircle(x, y, 1, canvas.color565(30, 46, 70));
+        } else {
+          // 画面は白より明るくできないので、重なりの強さは点の大きさでも表す
+          canvas.fillCircle(x, y, 2 + v * 2 / 255, canvas.color565(c.r, c.g, c.b));
+        }
+      }
+
+      // 傾きインジケータ：低い側へ転がる水準器
+      canvas.drawCircle(cx, ringCy, 15, canvas.color565(38, 50, 68));
+      int bx = cx + (int)(tiltX * (r - 20));
+      int by = ringCy + (int)(tiltY * (r - 20));
+      canvas.fillCircle(bx, by, 6, colText());
 
       // 輝度スライダー。ここをドラッグしても次の画面には進まない
-      canvas.setTextColor(TFT_LIGHTGREY);
-      snprintf(buf, sizeof(buf), "BRIGHTNESS  %d", brightness);
-      canvas.drawString(buf, cx, SLIDER_Y - 22);
-
       const int knobX = SLIDER_X0
                       + (brightness - BRIGHTNESS_MIN) * (SLIDER_X1 - SLIDER_X0)
                         / (BRIGHTNESS_MAX - BRIGHTNESS_MIN);
-      canvas.fillRect(SLIDER_X0, SLIDER_Y - 2, SLIDER_X1 - SLIDER_X0, 4,
-                      canvas.color565(50, 50, 50));
-      canvas.fillRect(SLIDER_X0, SLIDER_Y - 2, knobX - SLIDER_X0, 4,
-                      canvas.color565(0, 90, 180));
-      canvas.fillCircle(knobX, SLIDER_Y, 9, canvas.color565(90, 210, 255));
-      canvas.drawCircle(knobX, SLIDER_Y, 9, canvas.color565(0, 80, 220));
+      canvas.setTextDatum(textdatum_t::middle_left);
+      canvas.setTextColor(colSub());
+      canvas.drawString("BRIGHTNESS", SLIDER_X0, SLIDER_Y - 24);
+      canvas.setTextDatum(textdatum_t::middle_right);
+      canvas.setTextColor(colText());
+      snprintf(buf, sizeof(buf), "%d", brightness);
+      canvas.drawString(buf, SLIDER_X1, SLIDER_Y - 24);
+      canvas.setTextDatum(textdatum_t::middle_center);
+
+      canvas.fillRoundRect(SLIDER_X0, SLIDER_Y - 3, SLIDER_X1 - SLIDER_X0, 6, 3,
+                           canvas.color565(34, 44, 60));
+      canvas.fillRoundRect(SLIDER_X0, SLIDER_Y - 3, knobX - SLIDER_X0, 6, 3, colDeep());
+      canvas.fillCircle(knobX, SLIDER_Y, 10, colAccent());
+      canvas.fillCircle(knobX, SLIDER_Y, 5, canvas.color565(14, 24, 44));
       break;
     }
 
-    case GameState::READY:
-      canvas.setFont(&fonts::Font4);
-      canvas.setTextColor(canvas.color565(90, 210, 255));
-      canvas.drawString("WATER DROP", cx, 56);
-      canvas.drawString("SURVIVAL", cx, 84);
+    case GameState::READY: {
+      canvas.setFont(&fonts::FreeSansBold18pt7b);
+      canvas.setTextColor(colAccent());
+      canvas.drawString("WATER DROP", cx, 62);
+      canvas.setFont(&fonts::FreeSansBold24pt7b);
+      canvas.setTextColor(colText());
+      canvas.drawString("SURVIVAL", cx, 104);
 
-      canvas.setFont(&fonts::Font2);
-      canvas.setTextColor(TFT_LIGHTGREY);
-      snprintf(buf, sizeof(buf), "BEST %.1f s", bestSec);
-      canvas.drawString(buf, cx, 122);
+      drawDivider(cx, 130, 120);
+
+      // 開始時の残機を水滴で見せる
+      for (int i = 0; i < NUM_DROPS; ++i) {
+        drawDropIcon(cx - (NUM_DROPS - 1) * 13 + i * 26, 158, 7, colAccent(190));
+      }
+
+      canvas.setFont(&fonts::FreeSansBold9pt7b);
+      canvas.setTextColor(colSub());
+      if (bestSec > 0.0f) {
+        snprintf(buf, sizeof(buf), "BEST   %.1f s", bestSec);
+      } else {
+        snprintf(buf, sizeof(buf), "NO RECORD YET");
+      }
+      canvas.drawString(buf, cx, 192);
 
       if ((now / 600) % 2 == 0) {
-        canvas.setTextColor(TFT_WHITE);
-        canvas.drawString("TOUCH TO START", cx, 164);
+        canvas.setTextColor(colText());
+        canvas.drawString("TOUCH TO START", cx, 220);
       }
       break;
+    }
 
     case GameState::COUNTDOWN: {
-      int count = countdownNumber(now);
+      int   count    = countdownNumber(now);
+      float remain   = (countdownEndMs > now ? countdownEndMs - now : 0) / (float)COUNTDOWN_MS;
+
+      canvas.setFont(&fonts::FreeSansBold9pt7b);
+      canvas.setTextColor(colSub());
+      canvas.drawString("GET READY", cx, 34);
+
+      // 残り時間が減るほど短くなる円弧
+      canvas.drawArc(cx, cy + 8, 76, 78, -90.0f, 270.0f, canvas.color565(30, 40, 56));
+      if (remain > 0.0f) {
+        canvas.fillArc(cx, cy + 8, 74, 80, -90.0f, -90.0f + 360.0f * remain, colAccent());
+      }
+
       canvas.setFont(&fonts::Font7);
-      canvas.setTextColor(TFT_WHITE);
+      canvas.setTextColor(colText());
       snprintf(buf, sizeof(buf), "%d", count);
-      canvas.drawString(buf, cx, cy);
+      canvas.drawString(buf, cx, cy + 8);
       break;
     }
 
     case GameState::PLAYING: {
-      // プレイ中は経過時間と残機のみ（位置情報は画面に出さない）
+      // プレイ中は経過時間と残機のみ。水滴と敵の位置は絶対に出さない
       float elapsed = (now - gameStartMs) / 1000.0f;
-      canvas.setFont(&fonts::Font7);
-      canvas.setTextColor(TFT_WHITE);
-      snprintf(buf, sizeof(buf), "%.1f", elapsed);
-      canvas.drawString(buf, cx, cy - 14);
 
-      drawLives(cx, cy + 44);
+      canvas.setFont(&fonts::FreeSansBold9pt7b);
+      canvas.setTextColor(colSub());
+      canvas.drawString("SURVIVED", cx, 34);
+
+      canvas.setFont(&fonts::Font7);
+      canvas.setTextColor(colText());
+      snprintf(buf, sizeof(buf), "%.1f", elapsed);
+      canvas.drawString(buf, cx, 96);
+
+      // 被弾直後の無敵中は残機を点滅させる
+      bool blinkOff = (now < invincibleUntilMs) && ((now / 150) % 2 == 0);
+      drawLives(cx, 156, blinkOff);
+
+      // 敵の加速具合。位置ではなく「どれだけ危険になったか」だけを示す
+      float ramp = ENEMY_ACCEL * elapsed / ENEMY_BASE_SPEED;
+      if (ramp > 1.0f) ramp = 1.0f;
+      const int barX = 60, barW = SCR_W - 120, barY = 206;
+      canvas.setFont(&fonts::FreeSansBold9pt7b);
+      canvas.setTextDatum(textdatum_t::middle_left);
+      canvas.setTextColor(colSub());
+      canvas.drawString("SPEED", barX, barY - 16);
+      canvas.setTextDatum(textdatum_t::middle_center);
+      canvas.fillRoundRect(barX, barY, barW, 5, 2, canvas.color565(34, 44, 60));
+      canvas.fillRoundRect(barX, barY, (int)(barW * ramp), 5, 2,
+                           canvas.color565((uint8_t)(90 + 165 * ramp),
+                                           (uint8_t)(210 - 128 * ramp),
+                                           (uint8_t)(255 - 193 * ramp)));
       break;
     }
 
-    case GameState::GAME_OVER:
-      canvas.setFont(&fonts::Font4);
-      canvas.setTextColor(canvas.color565(255, 60, 40));
-      canvas.drawString("GAME OVER", cx, 48);
+    case GameState::GAME_OVER: {
+      canvas.setFont(&fonts::FreeSansBold18pt7b);
+      canvas.setTextColor(colDanger());
+      canvas.drawString("GAME OVER", cx, 44);
 
-      canvas.setTextColor(TFT_WHITE);
-      snprintf(buf, sizeof(buf), "%.1f s", survivedSec);
-      canvas.drawString(buf, cx, 92);
+      drawDivider(cx, 68, 120);
 
-      canvas.setFont(&fonts::Font2);
-      canvas.setTextColor(TFT_LIGHTGREY);
-      snprintf(buf, sizeof(buf), "BEST %.1f s", bestSec);
-      canvas.drawString(buf, cx, 124);
+      canvas.setFont(&fonts::Font7);
+      canvas.setTextColor(colText());
+      snprintf(buf, sizeof(buf), "%.1f", survivedSec);
+      canvas.drawString(buf, cx, 116);
 
-      if ((now / 600) % 2 == 0) {
-        canvas.setTextColor(canvas.color565(90, 210, 255));
-        canvas.drawString("TOUCH TO TITLE", cx, 168);
+      canvas.setFont(&fonts::FreeSansBold9pt7b);
+      if (lastWasBest) {
+        // 更新したときだけ枠付きで強調する
+        canvas.drawRoundRect(cx - 66, 156, 132, 26, 13, colAccent());
+        canvas.setTextColor(colAccent());
+        canvas.drawString("NEW RECORD", cx, 169);
+      } else {
+        canvas.setTextColor(colSub());
+        snprintf(buf, sizeof(buf), "BEST   %.1f s", bestSec);
+        canvas.drawString(buf, cx, 169);
+      }
+
+      if (now - gameOverMs > 600 && (now / 600) % 2 == 0) {
+        canvas.setTextColor(colText());
+        canvas.drawString("TOUCH TO TITLE", cx, 214);
       }
       break;
+    }
   }
 
   canvas.pushSprite(scrX, scrY);
@@ -701,7 +832,7 @@ bool handleBrightnessSlider() {
   int localY = t.y - scrY;
 
   // Core2は画面外の下側にA/B/Cボタン領域があるので、スプライト内に収まる範囲だけを拾う
-  bool inSlider = (localY >= SLIDER_HIT_TOP) && (localY < SCR_SIZE);
+  bool inSlider = (localY >= SLIDER_HIT_TOP) && (localY < SCR_H);
 
   if (t.wasPressed() && inSlider) dragging = true;
   if (!dragging) return false;
@@ -786,6 +917,7 @@ void loop() {
         // 必ずベスト更新になり、ゲームオーバー音が毎回ファンファーレに化ける
         bool newBest = (bestSec > 0.0f) && (survivedSec > bestSec);
         if (survivedSec > bestSec) bestSec = survivedSec;
+        lastWasBest = newBest;
 
         // まず負けた音を鳴らし切ってから、更新時だけ祝う
         playSfx(SFX_OVER);

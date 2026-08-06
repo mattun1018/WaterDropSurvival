@@ -1,0 +1,25 @@
+graph LR
+    PLAYER["Player<br/>tilts the device<br/>and reads the ring"]
+
+    subgraph CORE["M5Stack Core2"]
+        IMU["IMU<br/>senses which way<br/>is down"]
+        LOGIC["Game logic<br/>drop physics<br/>+ enemy"]
+        SCR["Screen<br/>elapsed time<br/>and lives only"]
+        SPK["Speaker<br/>tones synthesised<br/>at boot"]
+    end
+
+    RING["Ring of 60 LEDs<br/>one signal wire<br/>from Port A"]
+    DIFF["White diffuser<br/>printed into the lid"]
+
+    PLAYER ==>|"tilt"| IMU
+    IMU ==>|"lowest point"| LOGIC
+    LOGIC ==>|"colour per LED"| RING
+    RING ==>|"raw light"| DIFF
+    DIFF ==>|"soft glow"| PLAYER
+    LOGIC -.-> SCR
+    LOGIC -.-> SPK
+
+    classDef main fill:#0d47a1,stroke:#0d47a1,color:#fff
+    classDef soft fill:#eceff1,stroke:#90a4ae,color:#37474f
+    class PLAYER,LOGIC,RING,DIFF main
+    class SCR,SPK,IMU soft

@@ -1,0 +1,8 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Calibration
+    Calibration --> Title: touch
+    Title --> Countdown: touch
+    Countdown --> Playing: after 3 s
+    Playing --> GameOver: last drop lost
+    GameOver --> Title: touch
