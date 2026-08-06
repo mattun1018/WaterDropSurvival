@@ -24,7 +24,7 @@ player needs to read comes back to them as light through the printed diffuser.
 | Game logic | Moves the drops, drives the enemy, detects hits |
 | Ring of 60 LEDs | The actual display, driven by one signal wire from Port A |
 | White diffuser | A thin white layer printed into the lid; turns 60 dots into flowing light |
-| Screen | Deliberately shows only elapsed time and remaining lives |
+| Screen | Deliberately shows elapsed time, lives and enemy speed — never a position |
 | Speaker | Plays tones that are synthesised on the device at boot |
 
 ## How tilting moves the light

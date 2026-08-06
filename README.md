@@ -17,8 +17,9 @@ way water would. The red hunter roams the ring on its own and speeds up the long
 last. Touching it costs you a drop. Lose all six and the run is over; your score is how
 long you survived.
 
-The screen shows only the elapsed time and your remaining lives — never a position. The
-ring in your hands is the only display that matters.
+The screen shows how long you have survived, how many drops are left, and how fast the
+hunter has become — never a position. The ring in your hands is the only display that
+matters.
 
 ![In hands](docs/images/in_hands.jpg)
 
@@ -37,8 +38,9 @@ roll clockwise, some roll counter-clockwise, and your six lives end up scattered
 ring with the hunter loose among them.
 
 Rotate the disc instead of flipping it and the low point sweeps around, carrying the whole
-cluster together. Learning to turn rather than flip is the real skill, and it was never
-written in as a rule — it falls out of the physics.
+cluster together. **Turning rather than flipping is the real skill of this game**, and it
+exists because the drops are six independent objects on a ring rather than one bar of light
+being animated.
 
 ## Hardware
 
