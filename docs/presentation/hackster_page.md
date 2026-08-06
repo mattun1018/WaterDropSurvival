@@ -35,12 +35,15 @@ toward whichever part of the ring is lowest — exactly the way water would.
 A red hunter roams the ring on its own, speeding up the longer you last. Touch it and you
 lose a drop. Lose all six and the run ends. Your score is simply how long you survived.
 
+> **[IMAGE / GIF]** `gif/chase.gif` — the hunter closing in on the drops
+
 > **[IMAGE]** `docs/images/in_hands.jpg` — someone holding and tilting the device
 
 The screen never shows you where anything is. It shows how long you have survived, how many
-drops you have left, and how fast the hunter has become — and nothing more than that. **The ring in your hands is the display.** That inversion
-is the whole point: you are not reading a screen and pressing buttons, you are watching
-light move in a physical object and steering it with your body.
+drops you have left, and how fast the hunter has become — and nothing more than that.
+**The ring in your hands is the display.** That inversion is the whole point: you are not
+reading a screen and pressing buttons, you are watching light move in a physical object and
+steering it with your body.
 
 ---
 
@@ -93,7 +96,7 @@ Hardware changed the software. That round trip is my favourite part of this buil
 
 #### A lid that stays on while you shake it
 
-> **[IMAGE / GIF]** `gif/magnet_attach.gif`
+> **[IMAGE / GIF]** `gif/magnet_attach_small.gif`
 
 Playing this game means tilting, turning and shaking the disc for as long as you can last.
 The lid has to survive all of that — and still come off in a second when you want to reach
