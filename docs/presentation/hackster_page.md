@@ -27,10 +27,13 @@ while a red hunter circles and tries to catch them.
 > **[VIDEO]** https://youtu.be/onYUEfmqdL8
 
 Water Drop Survival is a physical game built around a single M5Stack Core2 and a ring of
-60 LEDs. You hold the disc in both hands and tilt it. Six blue drops of light roll toward
-whichever part of the ring is lowest, exactly the way water would. A red hunter roams the
-ring on its own, speeding up the longer you last. Touch it and you lose a drop. Lose all
-six and the run ends. Your score is simply how long you survived.
+60 LEDs. You hold the disc in both hands and tilt it, and six blue drops of light roll
+toward whichever part of the ring is lowest — exactly the way water would.
+
+> **[IMAGE / GIF]** `gif/tilt_flow.gif` — tilting the disc, the light pours
+
+A red hunter roams the ring on its own, speeding up the longer you last. Touch it and you
+lose a drop. Lose all six and the run ends. Your score is simply how long you survived.
 
 > **[IMAGE]** `docs/images/in_hands.jpg` — someone holding and tilting the device
 
@@ -87,6 +90,18 @@ brightness across its core and then falls away sharply at the edge. That shape s
 diffusion, and every drop stays readable as a distinct thing.
 
 Hardware changed the software. That round trip is my favourite part of this build.
+
+#### A lid that stays on while you shake it
+
+> **[IMAGE / GIF]** `gif/magnet_attach.gif`
+
+Playing this game means tilting, turning and shaking the disc for as long as you can last.
+The lid has to survive all of that — and still come off in a second when you want to reach
+the electronics inside.
+
+Eight magnets embedded in the lid and the base do both jobs. There are no screws, no clips
+and no tools involved: the lid drops into place, pulls itself down and holds through the
+roughest play, and lifts straight off when you want it to.
 
 #### One controller doing everything at once
 
