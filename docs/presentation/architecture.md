@@ -25,6 +25,56 @@ player needs to read comes back to them as light through the printed diffuser.
 | Screen | Deliberately shows only elapsed time and remaining lives |
 | Speaker | Plays tones that are synthesised on the device at boot |
 
+## How tilting moves the light
+
+The Core2's IMU gives an acceleration vector. When the device is held still, that vector
+is gravity, so its horizontal part tells the firmware which way is downhill. Both axes are
+low-pass filtered (`TILT_LPF = 0.15` per loop) to take the shake out of a handheld reading,
+and the direction is then a single angle:
+
+```c
+lowest = atan2f(tiltY, tiltX);            // where "down" is on the ring
+mag    = min(hypot(tiltX, tiltY), 1.0f);  // how far the device is tilted
+```
+
+Every drop is an independent bead on that ring, pulled toward `lowest` like a pendulum:
+
+```c
+acc  = -ACCEL_GAIN * mag * sinf(angleDiff(pos, lowest));  // restoring force
+acc += repulsion from any drop closer than 2.5 LEDs;      // they do not merge
+acc -= damp * vel;                                        // per-drop damping
+```
+
+Two details matter more than they look:
+
+**The drops are six separate objects, not one bar of light.** Each has its own damping
+value (`1.6` to `2.4`), so they never move in lockstep, and a repulsion term keeps them
+from collapsing into a single point. Positions are kept as angles in radians and only
+converted to LED indices when drawing, so a drop can sit *between* two LEDs. Where drops
+overlap, their light is added together on the shared LEDs and that stretch of the ring
+gets visibly brighter — the same way real drops of water pool up.
+
+**`sin(pos - lowest)` is zero in two places, not one.** It is zero at the lowest point,
+where a drop is stable, and it is also zero at the point exactly opposite, where a drop is
+balanced but unstable. That second zero is where the game lives.
+
+### The mechanic this creates
+
+![Split mechanic](diagrams/split_mechanic.gif)
+
+*Simulated with the firmware's own constants and equations.*
+
+Bunch your drops at one point, then flip the device to the exact opposite direction, and
+the cluster is sitting right on that unstable point. There is almost no force telling it
+which way to go, so the tiny differences between drops decide it: some roll clockwise,
+some roll counter-clockwise, and your six lives are suddenly spread around the whole ring
+with a red hunter in the middle of them.
+
+Rotate the device instead of flipping it, and the low point sweeps around the ring, so the
+whole cluster is carried along together and stays a single mass. **Learning to turn rather
+than flip is the skill the game is really asking for**, and it comes entirely out of the
+physics — it was never written in as a rule.
+
 ## Game flow
 
 ![Game flow](diagrams/02_gameflow.png)
