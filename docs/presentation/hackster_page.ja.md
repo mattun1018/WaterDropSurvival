@@ -166,11 +166,9 @@ STLは [`models/`](https://github.com/mattun1018/WaterDropSurvival/tree/main/mod
 
 Port A からリングへ3本だけです。
 
-| Port A | LEDリング |
-|---|---|
-| **G33**（Core2）/ **G1**（CoreS3） | DIN |
-| 5V | 5V |
-| GND | GND |
+- **G33**（Core2）/ **G1**（CoreS3）  →  **DIN**
+- **5V**  →  **5V**
+- **GND**  →  **GND**
 
 どちらのボードも Port A の SCL 側のピンを使うので、同じ Grove ケーブルがそのまま使えます。
 
@@ -197,13 +195,11 @@ USBポート直結より取れる電流が少ないためです。`BRIGHTNESS_MA
 
 > **[画像]** `picture/waterDropSurvival.png`
 
-| 部品 | 数量 | 備考 |
-|---|---|---|
-| M5Stack Core2 | 1 | IMU・画面・スピーカー・タッチ。これ一台でコントローラ全部 |
-| WS2812B 60連リング | 1 | 表示装置 |
-| Groveケーブル | 1 | Port A からリングへ |
-| ネオジム磁石 直径6mm × 厚さ2.5mm | 8 | 蓋の固定 |
-| PLAフィラメント 黒・白 | — | 蓋は2色印刷 |
+- **M5Stack Core2** × 1 — IMU・画面・スピーカー・タッチ。これ一台でコントローラ全部
+- **WS2812B 60連リング** × 1 — 表示装置
+- **Groveケーブル** × 1 — Port A からリングへ
+- **ネオジム磁石 直径6mm × 厚さ2.5mm** × 8 — 蓋の固定
+- **PLAフィラメント 黒・白** — 蓋は2色印刷
 
 完成サイズはグリップを含めて 260 × 200 mm です。
 

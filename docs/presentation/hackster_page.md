@@ -168,11 +168,9 @@ no tools.
 
 Three wires from Port A to the ring, and nothing else:
 
-| Port A | LED ring |
-|---|---|
-| **G33** (Core2) / **G1** (CoreS3) | DIN |
-| 5V | 5V |
-| GND | GND |
+- **G33** (Core2) / **G1** (CoreS3)  →  **DIN**
+- **5V**  →  **5V**
+- **GND**  →  **GND**
 
 Both boards use the SCL-side pin of Port A, so one Grove cable fits either.
 
@@ -199,13 +197,11 @@ then touch the ring area to start.
 
 > **[IMAGE]** `picture/waterDropSurvival.png`
 
-| Part | Quantity | Note |
-|---|---|---|
-| M5Stack Core2 | 1 | IMU, screen, speaker and touch — the whole controller |
-| WS2812B 60-LED ring | 1 | The display |
-| Grove cable | 1 | Port A to the ring |
-| Neodymium magnet 6 mm dia x 2.5 mm | 8 | Holds the lid to the base |
-| PLA filament, black and white | — | Lid is a two-colour print |
+- **M5Stack Core2** x 1 — IMU, screen, speaker and touch: the whole controller
+- **WS2812B 60-LED ring** x 1 — the display
+- **Grove cable** x 1 — Port A to the ring
+- **Neodymium magnet, 6 mm diameter x 2.5 mm thick** x 8 — holds the lid to the base
+- **PLA filament, black and white** — the lid is a two-colour print
 
 Finished size is 260 x 200 mm including the side grips.
 
