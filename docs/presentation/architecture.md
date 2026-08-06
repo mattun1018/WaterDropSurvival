@@ -3,6 +3,8 @@
 Material for the Hackster.io project page.
 Written in English so it can be pasted into the page and read from the public repo.
 
+**Video demo:** https://youtu.be/onYUEfmqdL8
+
 ## In one sentence
 
 A physical game where you tilt a disc in your hands, six blue drops of light slosh
@@ -116,6 +118,21 @@ still reads as a distinct object after the light is diffused.
 | Enclosure | 3D printed, two-colour lid | The diffuser is part of the print |
 | Sound | Synthesised at boot on the device | Bell-like tones instead of beeps |
 
+## Bill of materials
+
+| Part | Detail |
+|---|---|
+| Controller | M5Stack Core2 — 1 |
+| Light | WS2812B 60-LED ring — 1 |
+| Wiring | Grove cable into Port A — signal on G33, plus 5V and GND |
+| Magnets | 6 mm diameter x 2.5 mm thick — 8, holding the lid to the base |
+| Enclosure | 3D printed in PLA. Lid printed in two colours on a Bambu Lab H2C |
+| Size | 260 x 200 mm overall, including the side grips |
+
+Printable parts: `circleLEDbottom` and `circleLEDtop`. The lid must be printed as a
+two-colour job — the white section is the diffuser, so printing it in a single colour
+loses the effect the whole design depends on.
+
 ## Notes
 
 - Positions are held as angles in radians and only converted to LED indices when drawing,
@@ -123,11 +140,3 @@ still reads as a distinct object after the light is diffused.
 - The enemy's base speed grows linearly with elapsed time, so the game always ends.
 - Brightness is limited in firmware because the ring is powered from Port A's 5V rail,
   which supplies less current than a USB port would.
-
-### Not yet documented
-
-These need to be filled in before publishing:
-
-- Magnet size, count and how they are held in the lid and base
-- Filament types and print settings for both parts
-- Overall diameter, thickness and weight

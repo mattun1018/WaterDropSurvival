@@ -10,3 +10,4 @@ picture/
 *.gif
 # 資料に埋め込む説明図だけは追跡する（合成なので小さい）
 !docs/presentation/diagrams/*.gif
+.DS_Store
