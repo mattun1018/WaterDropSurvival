@@ -43,29 +43,28 @@ light move in a physical object and steering it with your body.
 
 ### What makes this project special
 
-#### The skill in the game was never written as a rule
+#### Six separate drops, not one blob of light
 
-This is the part I did not design — it emerged.
+The drops are simulated as six independent objects. Each one is pulled toward whatever part
+of the ring is lowest, each has its own drag, and each pushes away from its neighbours so
+they never merge into a single mass. That choice is what gives the game its depth.
 
-Each drop is pulled toward the lowest point of the ring by a restoring force,
-`-sin(pos - lowest)`. That force is zero in **two** places on a circle: at the bottom,
-where a drop settles, and at the point exactly opposite, where a drop is balanced but
-unstable.
+On a ring, the pull toward the bottom disappears in **two** places: the lowest point, where
+a drop settles, and the point exactly opposite, where a drop is balanced but unstable.
 
-> **[IMAGE / GIF]** `gif/split_mechanic.gif` — simulated with the firmware's own constants
+> **[IMAGE / GIF]** `gif/split_mechanic.gif`
 
-So when your drops are bunched together and you need to get them to the far side of the
-ring, the obvious move — tilt straight across — is the wrong one. The cluster lands on that
-unstable point with nothing telling it which way to go. The tiny differences between drops
+So when your drops are bunched together and you need them on the far side of the ring, the
+obvious move — tilt straight across — is the wrong one. The cluster lands on that unstable
+point with nothing telling it which way to go. The small differences between the drops
 decide instead: some roll clockwise, some counter-clockwise, and your six lives end up
 scattered around the ring with the hunter loose among them.
 
-Rotate the disc instead of flipping it, and the low point sweeps around, carrying the whole
-cluster together.
+Rotate the disc instead of flipping it, and the low point sweeps around the ring, carrying
+the whole cluster together.
 
-**Turning rather than flipping is the real skill of the game, and it is not a rule
-anywhere in the code.** It falls out of six independent objects on a ring obeying the same
-equation. That was the moment this stopped being a lighting demo and became a game.
+**Turning rather than flipping is the real skill of this game**, and it exists because the
+drops are six independent objects on a ring rather than one bar of light being animated.
 
 #### The lid *is* the diffuser
 
@@ -78,26 +77,23 @@ thin white ring embedded in it. No extra part, no fitting, no gap to get wrong.
 
 > **[IMAGE]** `picture/WSDparts.png` — everything the build is made of
 
-This hardware decision then forced a firmware change. Each drop is drawn as a soft blob
-spread over several LEDs, and once light passes through a diffuser those soft edges smear
-into each other — a drop stops looking like an object. Narrowing the blob does not fix it,
-because a Gaussian keeps the same tail shape at any width; shrinking it just makes a smaller
-smear. The blob profile was changed to a **super-Gaussian**, which holds near-full
-brightness out to about one LED and then falls off a cliff, so a drop still has a readable
-edge after the light is diffused.
+This hardware decision changed the firmware too. Each drop is drawn as a soft glow spread
+over several LEDs, and once that light passes through a diffuser the soft edges smear into
+each other — a drop stops looking like an object. Making the glow smaller does not help; it
+just becomes a smaller smear. The fix was to reshape it so each drop stays at nearly full
+brightness across its core and then falls away sharply at the edge. That shape survives the
+diffusion, and every drop stays readable as a distinct thing.
 
-Hardware changed the software. That round trip is my favourite thing about this build.
+Hardware changed the software. That round trip is my favourite part of this build.
 
 #### One controller doing everything at once
 
 No sensor breakout, no audio module, no external display. The Core2's IMU reads gravity,
 its screen shows the score, its speaker plays the sound, and its touch panel is the only
-button. The single Grove cable out of Port A carries the LED data.
+button. A single Grove cable out of Port A carries the LED data.
 
-The sounds are not samples. They are synthesised on the device at boot by adding
-individually-decaying harmonics, so the countdown, the hits and the game-over are bell and
-marimba tones rather than beeps — about 220 KB of PCM generated in a few tens of
-milliseconds and kept in PSRAM.
+The sound is original too. The countdown, the hits and the game over are bell and marimba
+tones rather than beeps.
 
 ---
 
@@ -105,33 +101,21 @@ milliseconds and kept in PSRAM.
 
 > **[IMAGE]** `docs/presentation/diagrams/01_system.png`
 
-The Core2's IMU gives an acceleration vector. Held still, that vector is gravity, so its
-horizontal part says which way is downhill. Both axes are low-pass filtered to take the
-shake out of a handheld reading, and the direction becomes a single angle:
+The Core2's IMU reads gravity, so the firmware always knows which way is down. Each drop is
+then treated as an independent bead on the ring: pulled toward the lowest point, slowed by
+its own drag, and pushed apart from its neighbours so two drops never collapse into one.
 
-```c
-lowest = atan2f(tiltY, tiltX);            // where "down" is on the ring
-mag    = min(hypot(tiltX, tiltY), 1.0f);  // how far it is tilted
-```
+Because every drop has slightly different drag, they never move in lockstep. Positions are
+held as angles rather than LED numbers, so a drop can sit *between* two LEDs — and where
+drops overlap, their light adds together and that stretch of the ring gets brighter, the way
+real drops pool.
 
-Every drop is then an independent bead on that ring:
+The red hunter runs on the same ring, changing direction at random intervals and getting
+faster the longer the run lasts, so every game ends eventually.
 
-```c
-acc  = -ACCEL_GAIN * mag * sinf(angleDiff(pos, lowest));  // pulled downhill
-acc += repulsion from any drop closer than 2.5 LEDs;      // they never merge
-acc -= damp * vel;                                        // per-drop damping
-```
+#### The five screens
 
-Each drop has its own damping value, so they never move in lockstep. Positions are held as
-angles in radians and only converted to LED indices when drawing, which means a drop can
-sit *between* two LEDs — and where drops overlap, their light adds on the shared LEDs and
-that stretch of the ring gets brighter, the way real drops pool together.
-
-#### Game flow
-
-> **[IMAGE]** `docs/presentation/diagrams/02_gameflow.png`
-
-> **[IMAGE]** `docs/images/ui_screens.jpg` — the five screens
+> **[IMAGE]** `docs/images/ui_screens.jpg`
 
 Calibration comes first and has no on-screen adjustment: you physically rotate the ring
 until the light matches the way you tilt, which is also where you set LED brightness. After
@@ -156,7 +140,7 @@ a single colour, the whole optical design is gone.
 #### 2. Fit the magnets
 
 Eight 6 x 2.5 mm magnets hold the lid to the base, so the device opens with no screws and
-no tools. Watch the polarity as you seat them.
+no tools.
 
 #### 3. Wire it
 
