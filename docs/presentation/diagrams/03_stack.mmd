@@ -1,0 +1,14 @@
+graph TB
+    L1["Lid — one 2-colour 3D print<br/>black body with a thin white ring"]
+    L2["60 x WS2812B ring"]
+    L3["M5Stack Core2<br/>screen shows through the window"]
+    L4["Base — printed, holds the magnets"]
+
+    L1 -->|"magnets"| L2
+    L2 --> L3
+    L3 --> L4
+
+    classDef print fill:#263238,stroke:#263238,color:#fff
+    classDef part fill:#eceff1,stroke:#90a4ae,color:#37474f
+    class L1,L4 print
+    class L2,L3 part
