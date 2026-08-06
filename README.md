@@ -110,6 +110,11 @@ external 5V supply.
 diagram, how the IMU reading becomes a direction, the drop physics, the game state flow,
 and why the light profile had to change once a diffuser was added.
 
+## License
+
+[MIT](LICENSE) — firmware, STL files and documentation alike. Build it, change it, sell it
+if you like; just keep the copyright notice.
+
 ## Repository layout
 
 ```

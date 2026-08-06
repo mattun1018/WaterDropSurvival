@@ -207,6 +207,10 @@ Finished size is 260 x 200 mm including the side grips.
 
 ---
 
+### License
+
+MIT — the firmware, the STL files and the documentation. Build it, change it, sell it if you like; just keep the copyright notice.
+
 ### Links
 
 - Repository and STL files: https://github.com/mattun1018/WaterDropSurvival
