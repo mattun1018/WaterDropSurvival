@@ -195,13 +195,20 @@ USBポート直結より取れる電流が少ないためです。`BRIGHTNESS_MA
 
 > **[画像]** `picture/waterDropSurvival.png`
 
-- **M5Stack Core2** × 1 — IMU・画面・スピーカー・タッチ。これ一台でコントローラ全部
-- **WS2812B 60連リング** × 1 — 表示装置
-- **Groveケーブル** × 1 — Port A からリングへ
-- **ネオジム磁石 直径6mm × 厚さ2.5mm** × 8 — 蓋の固定
-- **PLAフィラメント 黒・白** — 蓋は2色印刷
+ここはそのままコピーして貼れるよう英語のままにしてあります。
 
-完成サイズはグリップを含めて 260 × 200 mm です。
+- **M5Stack Core2** x 1 — IMU, screen, speaker and touch: the whole controller
+- **WS2812B 60-LED ring** x 1 — the display
+- **Grove cable** x 1 — Port A to the ring
+- **Neodymium magnet, 6 mm diameter x 2.5 mm thick** x 8 — holds the lid to the base
+- **PLA filament, black and white** — the lid is a two-colour print
+
+Finished size is 260 x 200 mm including the side grips.
+
+<sub>（日本語での意味：Core2はIMU・画面・スピーカー・タッチを備えたコントローラ本体、
+WS2812B 60連リングが表示装置、GroveケーブルでPort Aからリングへ配線、
+ネオジム磁石8個で蓋を固定、PLAフィラメント黒白で蓋を2色印刷。
+完成サイズはグリップ込みで260×200mm）</sub>
 
 ---
 
