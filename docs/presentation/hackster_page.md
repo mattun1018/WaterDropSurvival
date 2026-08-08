@@ -4,7 +4,9 @@ Paste the body below into the Hackster project story.
 Image filenames refer to files in `picture/` and `docs/images/` of this repo;
 upload them to Hackster where each one is marked.
 
-- **Cover image:** `picture/waterDropSurvival.png`
+- **Cover image:** `gif/cover_gameplay.gif` (animated gameplay, 640x360, 4.8 MB)
+  - if the cover must be a still image: `picture/cover_gameplay.jpg`
+  - product-only alternative: `picture/waterDropSurvival.png`
 - **Video:** https://youtu.be/onYUEfmqdL8
 
 ---
