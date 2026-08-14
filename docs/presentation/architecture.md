@@ -26,6 +26,7 @@ player needs to read comes back to them as light through the printed diffuser.
 | White diffuser | A thin white layer printed into the lid; turns 60 dots into flowing light |
 | Screen | Deliberately shows elapsed time, lives and enemy speed — never a position |
 | Speaker | Plays tones that are synthesised on the device at boot |
+| Vibration motor | Core2's built-in motor; jolts on a hit and taps on each screen change (Core2 only) |
 
 ## How tilting moves the light
 
@@ -117,6 +118,7 @@ still reads as a distinct object after the light is diffused.
 | Firmware | PlatformIO / Arduino, M5Unified + FastLED | Single file, `src/main.cpp` |
 | Enclosure | 3D printed, two-colour lid | The diffuser is part of the print |
 | Sound | Synthesised at boot on the device | Bell-like tones instead of beeps |
+| Haptics | Core2's built-in vibration motor | You feel a hit in your hands, not just see it — one reason the build is a Core2 |
 
 ## Bill of materials
 

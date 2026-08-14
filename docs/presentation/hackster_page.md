@@ -114,6 +114,13 @@ No sensor breakout, no audio module, no external display. The Core2's IMU reads 
 its screen shows the score, its speaker plays the sound, and its touch panel is the only
 button. A single Grove cable out of Port A carries the LED data.
 
+The Core2 also has a **vibration motor built in**, and that is a real reason the build is a
+Core2 specifically. Every time the enemy takes a drop, the motor puts a jolt straight into
+your palms — losing a life is something you *feel*, not only see and hear, which is exactly
+what a game you read with your hands should do. The same motor gives every screen a light
+tap as it changes. Both the sound and the vibration can be switched off on the calibration
+screen.
+
 The sound is original too. The countdown, the hits and the game over are bell and marimba
 tones rather than beeps.
 

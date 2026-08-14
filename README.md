@@ -14,8 +14,9 @@ Built on an M5Stack Core2. [日本語版はこちら](README.ja.md).
 
 Tilt the disc and gravity pulls the drops toward the lowest point of the ring, exactly the
 way water would. The red hunter roams the ring on its own and speeds up the longer you
-last. Touching it costs you a drop. Lose all six and the run is over; your score is how
-long you survived.
+last. Touching it costs you a drop — and on the Core2 you feel it, a jolt from the built-in
+vibration motor straight into your hands. Lose all six and the run is over; your score is
+how long you survived.
 
 The screen shows how long you have survived, how many drops are left, and how fast the
 hunter has become — never a position. The ring in your hands is the only display that
@@ -98,7 +99,8 @@ pio device monitor                   # serial, 115200 baud
 
 On first boot the device starts in a calibration screen: tilt it and rotate the ring
 physically until the light lines up with the way you tilt. Touch the ring area to continue.
-The brightness slider along the bottom of that screen changes the LED brightness live.
+The brightness slider along the bottom of that screen changes the LED brightness live, and
+sound and vibration each have an on/off toggle there too.
 
 Brightness is capped in firmware because the ring is powered from Port A's 5V rail, which
 supplies less current than a USB port would. Raise `BRIGHTNESS_MAX` only if you add an

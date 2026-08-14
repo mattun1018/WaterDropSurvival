@@ -106,6 +106,17 @@ const Partial P_BODY[] = {
 
 enum SfxId : uint8_t { SFX_TAP, SFX_TICK, SFX_START, SFX_HIT, SFX_OVER, SFX_BEST, SFX_NUM };
 
+// ===================== 触覚（振動）=====================
+// Core2 のみモーターが鳴る。setVibration は CoreS3 では何もしない no-op なので無条件で呼べる。
+// level は 0-255（255 で最大の 3540mV）。モーターは立ち上がりが遅いので、
+// 体感を上げるには level だけでなくパルス長も効く。
+constexpr uint8_t  VIBE_TRANSITION = 200;  // 画面遷移の一発
+constexpr uint32_t VIBE_TRANS_MS   = 60;
+constexpr uint8_t  VIBE_HIT        = 255;  // 被弾の強い一発
+constexpr uint32_t VIBE_HIT_MS     = 160;
+constexpr uint8_t  VIBE_OVER       = 255;  // ゲームオーバー
+constexpr uint32_t VIBE_OVER_MS    = 300;
+
 struct SfxClip {
   int16_t* data = nullptr;
   size_t   len  = 0;
@@ -134,6 +145,15 @@ constexpr int SLIDER_X0      = 62;
 constexpr int SLIDER_X1      = SCR_W - 62;
 constexpr int SLIDER_Y       = 220;
 constexpr int SLIDER_HIT_TOP = 190;  // これより下へのタッチはスライダー操作とみなす
+
+// キャリブレーション画面の音/振動トグル（スプライト内座標）。リング左右の余白に置く。
+// この y 帯かつ左右いずれかの半幅に入るタッチはトグル操作とみなし、画面を進めない。
+constexpr int TOG_Y_TOP    = 88;
+constexpr int TOG_Y_BOT    = 144;
+constexpr int TOG_Y_CENTER = 116;  // 描画の縦中心（リング中心と揃える）
+constexpr int TOG_SOUND_CX = 52;
+constexpr int TOG_VIBE_CX  = 268;
+constexpr int TOG_HALF     = 40;   // 当たり判定の左右半幅
 
 // ===================== 状態 =====================
 struct Drop {
@@ -167,6 +187,12 @@ float    bestSec = 0.0f;
 int      lastCountTick = 0;      // カウントダウンの読み上げ済み数字
 uint32_t bestFanfareMs = 0;      // 自己ベスト演出を鳴らす時刻（0なら予約なし）
 bool     lastWasBest   = false;  // 直前のゲームがベスト更新だったか（結果画面の表示用）
+
+// 設定（キャリブレーション画面のトグルで切り替え。再起動で既定へ戻る）
+bool      soundOn = true;
+bool      vibeOn  = true;
+uint32_t  vibeUntilMs = 0;                          // 振動停止予定時刻（0なら停止中）
+GameState prevState   = GameState::CALIBRATION;     // 遷移検出用（前フレームの状態）
 
 // ===================== 効果音の合成 =====================
 
@@ -310,9 +336,18 @@ void buildSfx() {
 
 // pitch は再生レートの倍率。1.0 で合成時のまま
 void playSfx(SfxId id, float pitch = 1.0f) {
-  if (!sfx[id].data) return;
+  if (!soundOn || !sfx[id].data) return;
   M5.Speaker.playRaw(sfx[id].data, sfx[id].len, (uint32_t)(SFX_RATE * pitch),
                      false, 1, -1, false);
+}
+
+// 振動を level(0-255) で ms ミリ秒だけ鳴らす。停止は loop() が時刻で行う（非ブロッキング）。
+// 既に鳴っている振動より短くはしない（被弾の直後にゲームオーバー遷移が重なっても痩せない）。
+void vibrate(uint8_t level, uint32_t ms) {
+  if (!vibeOn || level == 0) return;
+  M5.Power.setVibration(level);
+  uint32_t until = millis() + ms;
+  if (until > vibeUntilMs) vibeUntilMs = until;
 }
 
 float wrapAngle(float a) {
@@ -490,6 +525,7 @@ void checkCollision(uint32_t now) {
     --aliveCount;
     invincibleUntilMs = now + INVINCIBLE_MS;
     playSfx(SFX_HIT);
+    vibrate(VIBE_HIT, VIBE_HIT_MS);
   }
 }
 
@@ -607,6 +643,54 @@ void drawDivider(int cx, int y, int halfWidth) {
   }
 }
 
+// ラベル付きのON/OFFトグル。ラベルの下にピル型スイッチを描く。
+// 中心x=cx、縦中心y=TOG_Y_CENTER。ONは右にノブ＋アクセント色、OFFは左にノブ＋灰。
+void drawToggle(int cx, const char* label, bool on) {
+  canvas.setFont(&fonts::FreeSansBold9pt7b);
+  canvas.setTextDatum(textdatum_t::middle_center);
+  canvas.setTextColor(on ? colText() : colSub());
+  canvas.drawString(label, cx, TOG_Y_CENTER - 16);
+
+  const int tw = 46, th = 22;
+  const int tx = cx - tw / 2;
+  const int ty = TOG_Y_CENTER + 4 - th / 2;
+  canvas.fillRoundRect(tx, ty, tw, th, th / 2,
+                       on ? colDeep() : canvas.color565(38, 50, 68));
+  int knobX = on ? (tx + tw - 11) : (tx + 11);
+  canvas.fillCircle(knobX, ty + th / 2, 9,
+                    on ? colAccent() : canvas.color565(120, 134, 156));
+}
+
+// バッテリー残量インジケータ。rightX を右端、y を縦中心にして本体＋残量バー＋%を描く。
+// 充電中はアクセント色、20%以下は赤、それ以外は残量に応じて緑～橙。
+void drawBattery(int rightX, int y) {
+  int lvl = M5.Power.getBatteryLevel();
+  if (lvl < 0) return;  // 取得不可（電池なし等）は何も出さない
+  if (lvl > 100) lvl = 100;
+  bool charging = (M5.Power.isCharging() == M5.Power.is_charging);
+
+  const int bw = 26, bh = 13, nub = 3;
+  const int bx = rightX - bw;
+  const int by = y - bh / 2;
+  canvas.drawRoundRect(bx, by, bw, bh, 3, colSub());
+  canvas.fillRect(bx + bw, by + bh / 2 - 3, nub, 6, colSub());
+
+  uint16_t fc = charging      ? colAccent()
+              : (lvl <= 20)   ? colDanger()
+              : (lvl <= 50)   ? canvas.color565(255, 198, 84)
+                              : colAccent();
+  int fillW = (bw - 4) * lvl / 100;
+  if (fillW > 0) canvas.fillRoundRect(bx + 2, by + 2, fillW, bh - 4, 2, fc);
+
+  char b[8];
+  snprintf(b, sizeof(b), "%d%%", lvl);
+  canvas.setFont(&fonts::FreeSansBold9pt7b);
+  canvas.setTextDatum(textdatum_t::middle_right);
+  canvas.setTextColor(colSub());
+  canvas.drawString(b, bx - 6, y);
+  canvas.setTextDatum(textdatum_t::middle_center);  // 呼び出し側の既定へ戻す
+}
+
 void renderScreen(uint32_t now) {
   // 転送が重いので、動きのある画面だけ細かく更新する
   const uint32_t interval = (state == GameState::CALIBRATION) ? 50 : 100;
@@ -678,10 +762,16 @@ void renderScreen(uint32_t now) {
       canvas.fillRoundRect(SLIDER_X0, SLIDER_Y - 3, knobX - SLIDER_X0, 6, 3, colDeep());
       canvas.fillCircle(knobX, SLIDER_Y, 10, colAccent());
       canvas.fillCircle(knobX, SLIDER_Y, 5, canvas.color565(14, 24, 44));
+
+      // 音・振動のトグル（リング左右の余白）
+      drawToggle(TOG_SOUND_CX, "SOUND", soundOn);
+      drawToggle(TOG_VIBE_CX,  "VIBE",  vibeOn);
       break;
     }
 
     case GameState::READY: {
+      drawBattery(SCR_W - 14, 18);  // 右上にバッテリー残量
+
       canvas.setFont(&fonts::FreeSansBold18pt7b);
       canvas.setTextColor(colAccent());
       canvas.drawString("WATER DROP", cx, 62);
@@ -845,8 +935,35 @@ bool handleBrightnessSlider() {
   return true;  // 指を離したフレームも画面遷移には使わない
 }
 
+// キャリブレーション画面の音/振動トグルを叩いたら状態を反転して true。
+// トグルを操作したフレームは画面遷移に使わない。
+bool handleToggleTap() {
+  auto t = M5.Touch.getDetail();
+  if (!t.wasPressed()) return false;
+
+  int lx = t.x - scrX, ly = t.y - scrY;
+  if (ly < TOG_Y_TOP || ly > TOG_Y_BOT) return false;
+
+  if (abs(lx - TOG_SOUND_CX) <= TOG_HALF) {
+    soundOn = !soundOn;
+    playSfx(SFX_TAP);                          // 入れた瞬間だけ確認音（切った時はガードで無音）
+    vibrate(VIBE_TRANSITION, VIBE_TRANS_MS);
+    return true;
+  }
+  if (abs(lx - TOG_VIBE_CX) <= TOG_HALF) {
+    vibeOn = !vibeOn;
+    playSfx(SFX_TAP);
+    vibrate(VIBE_TRANSITION, VIBE_TRANS_MS);   // 入れた瞬間だけ確認振動（切った時はガードで無反応）
+    return true;
+  }
+  return false;
+}
+
 void handleTouch(uint32_t now) {
-  if (state == GameState::CALIBRATION && handleBrightnessSlider()) return;
+  if (state == GameState::CALIBRATION) {
+    if (handleBrightnessSlider()) return;
+    if (handleToggleTap()) return;
+  }
 
   if (!wasTapped()) return;
 
@@ -880,6 +997,12 @@ void loop() {
   M5.update();
   updateTilt();
   handleTouch(now);
+
+  // 非ブロッキングの振動停止
+  if (vibeUntilMs != 0 && now >= vibeUntilMs) {
+    M5.Power.setVibration(0);
+    vibeUntilMs = 0;
+  }
 
   switch (state) {
     case GameState::CALIBRATION:
@@ -922,6 +1045,10 @@ void loop() {
         // まず負けた音を鳴らし切ってから、更新時だけ祝う
         playSfx(SFX_OVER);
         bestFanfareMs = newBest ? now + 1800 : 0;
+
+        // ゲームオーバーは専用の強い振動。汎用の遷移振動が二重に鳴らないよう prevState も進める
+        vibrate(VIBE_OVER, VIBE_OVER_MS);
+        prevState = state;
       }
       break;
     }
@@ -932,6 +1059,12 @@ void loop() {
         playSfx(SFX_BEST);
       }
       break;
+  }
+
+  // 画面が切り替わったら軽く振動（ゲームオーバーは上で処理済みなので prevState が進んでいる）
+  if (state != prevState) {
+    vibrate(VIBE_TRANSITION, VIBE_TRANS_MS);
+    prevState = state;
   }
 
   renderLeds(now);
