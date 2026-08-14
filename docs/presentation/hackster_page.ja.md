@@ -4,7 +4,7 @@
 これは内容を確認してもらうための対訳で、章立ては英語版と一対一で対応しています。
 直したい箇所があれば日本語で指示してもらえれば、英語版に反映します。
 
-- **カバー画像:** `gif/cover_gameplay.gif`（プレイ中の動くカバー・640x360・4.8MB）
+- **カバー画像:** `gif/cover_gameplay.gif`（プレイ中の動くカバー・両手が写る引きの画角・640x416・4.7MB）
   - 静止画しか使えない場合: `picture/cover_gameplay.jpg`
   - 製品単体の写真にする場合: `picture/waterDropSurvival.png`
 - **動画:** https://youtu.be/onYUEfmqdL8
