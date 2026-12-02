@@ -85,6 +85,9 @@ flowing water.
 ![Parts](docs/images/parts.jpg)
 
 STL files are in [`models/`](models): `circleLEDbottom.stl` and `circleLEDtop.stl`.
+For the two-colour lid, open `circleLEDtop_2color.3mf` in Bambu Studio: the black body is
+already on filament 1 and the white diffuser ring on filament 2. Other slicers can load
+`circleLEDtop_body.stl` and `circleLEDtop_diffuser.stl` together as one multi-part object.
 The eight magnets hold the lid to the base, so the whole thing opens without tools.
 
 ## Firmware
@@ -121,7 +124,7 @@ if you like; just keep the copyright notice.
 
 ```
 src/main.cpp        firmware — physics, game, screen, sound
-models/             STL files for the two printed parts
+models/             STL files for the two printed parts, plus a two-colour 3MF of the lid
 docs/presentation/  system diagrams and the technical write-up
 docs/images/        photos used in this README
 platformio.ini      two build environments: Core2 and CoreS3
