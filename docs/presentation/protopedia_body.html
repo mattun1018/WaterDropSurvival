@@ -1,0 +1,192 @@
+<div style="max-width:760px;margin:0 auto;font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue','Hiragino Sans','Noto Sans JP',sans-serif;color:#dbe6f5;line-height:1.85;">
+<div style="background:linear-gradient(160deg,#0f1a30 0%,#0a1120 100%);border:1px solid #1b2740;border-radius:18px;padding:30px 26px;margin:0 0 20px;">
+<div style="color:#48BCFF;font-size:13px;font-weight:700;letter-spacing:.18em;">TILT · FLOW · SURVIVE</div>
+<h2 style="margin:8px 0 12px;color:#ffffff;font-size:30px;font-weight:800;letter-spacing:.01em;">Water Drop Survival</h2>
+<p style="margin:0;color:#aebfd8;font-size:16px;line-height:1.8;">
+手のひらの円盤を傾けると、<span style="color:#6cc6ff;font-weight:700;">6粒の青い光</span>が60個のLEDを並べたリングを水のように流れます。
+<span style="color:#ff6b58;font-weight:700;">赤い追跡者</span>から6つの光をどれだけ長く守れるかを競う、目ではなく手で読む物理ゲームです。
+</p>
+</div>
+<div style="background:#0c1424;border:1px solid #1b2740;border-radius:16px;padding:24px 22px;margin:0 0 18px;">
+<h3 style="margin:0 0 12px;color:#48BCFF;font-size:21px;font-weight:800;">目ではなく、手で読むゲーム</h3>
+<p style="margin:0 0 12px;">
+Water Drop Survivalは、M5Stack Core2一台と60個のLEDを並べたリングだけで作った物理ゲームです。
+円盤を両手で持って傾けると、6つの青い光がリングのいちばん低いところへ転がっていきます。その動きは水そのものです。
+</p>
+<div style="margin:16px 0;background:#0a0f1a;border:1px dashed #2a3a58;border-radius:12px;padding:26px;text-align:center;color:#6f83a3;font-size:13px;">
+画像を挿入 → <b style="color:#8aa0c2;">picture/pp_tilt.jpg</b>（傾けると光が低いほうへ集まる）
+</div>
+<p style="margin:0 0 12px;">
+赤い追跡者はリングの上を勝手に動き回り、時間が経つほど速くなります。追跡者に触れられると光が1つ減り、
+6つ全部を失うと終わりです。スコアは、何秒生き延びたかだけで決まります。
+</p>
+<div style="margin:16px 0;background:#0a0f1a;border:1px dashed #2a3a58;border-radius:12px;padding:26px;text-align:center;color:#6f83a3;font-size:13px;">
+画像を挿入 → <b style="color:#8aa0c2;">picture/pp_chase.jpg</b>（赤い追跡者が水滴に迫る）
+</div>
+<p style="margin:0;">
+画面には位置の情報を一切出しません。出すのは、生き延びた秒数、残りの光の数、追跡者がどれだけ速くなったかだけです。
+<strong style="color:#ffffff;">手の中のリングこそが画面です。</strong>
+画面を見てボタンを押すのではありません。円盤の中で光が動くのを見ながら、体で操作します。
+</p>
+</div>
+<div style="margin:26px 0 14px;text-align:center;">
+<div style="display:inline-block;color:#7488a4;font-size:12px;font-weight:700;letter-spacing:.22em;border-top:1px solid #24334f;border-bottom:1px solid #24334f;padding:8px 18px;">
+WHAT MAKES IT SPECIAL
+</div>
+</div>
+<div style="background:#0c1424;border:1px solid #1b2740;border-left:3px solid #48BCFF;border-radius:14px;padding:22px 20px;margin:0 0 14px;">
+<h3 style="margin:0 0 10px;color:#dff1ff;font-size:19px;font-weight:800;">1本の光の帯ではなく、6つの独立した水滴</h3>
+<p style="margin:0 0 12px;">
+水滴は、6つの独立した物体としてシミュレーションしています。引き寄せられる先は、どれもリングのいちばん低い場所です。
+それぞれが固有の粘りを持ち、隣の水滴とは反発し合うので、ひとつに混ざることはありません。この作りのおかげで、遊びに奥行きが出ます。
+</p>
+<p style="margin:0 0 12px;">
+円盤を傾けると、リングは<strong style="color:#fff;">谷と山</strong>のある地形になります。水滴が集まるのは、いちばん低い谷底です。
+谷底の正反対にあるのが、山のてっぺんです。頂上にいる水滴は左右どちらにも引かれず釣り合っていますが、少しずれるだけで片側へ転がり落ちます。
+</p>
+<div style="margin:16px 0;background:#0a0f1a;border:1px dashed #2a3a58;border-radius:12px;padding:26px;text-align:center;color:#6f83a3;font-size:13px;">
+画像を挿入 → <b style="color:#8aa0c2;">picture/pp_split.jpg</b>（集まる→山の頂上に乗る→左右へ転がる→散らばるの4コマ）
+</div>
+<p style="margin:0 0 12px;">
+そのため、かたまりを反対側へ移そうとして<strong style="color:#fff;">真逆へ倒す</strong>と、裏目に出ます。
+かたまりが山の頂上に乗ってしまい、どちらへ転がるかを決める力がなくなるからです。転がる向きを決めるのは、水滴どうしのわずかな差です。
+6つの命はリングじゅうに散らばり、その間に追跡者が入り込みます。
+</p>
+<p style="margin:0;background:#0a1524;border:1px solid #17324e;border-radius:10px;padding:12px 14px;color:#bfe0ff;">
+倒すのではなく<strong style="color:#7cd0ff;">回す</strong>と、最下点が円周に沿って動き、かたまりはまとまったまま運ばれます。
+「倒さずに回す」が、このゲームの本当の上達ポイントです。
+</p>
+</div>
+<div style="background:#0c1424;border:1px solid #1b2740;border-left:3px solid #48BCFF;border-radius:14px;padding:22px 20px;margin:0 0 14px;">
+<h3 style="margin:0 0 10px;color:#dff1ff;font-size:19px;font-weight:800;">蓋そのものが拡散板</h3>
+<div style="margin:0 0 14px;background:#0a0f1a;border:1px dashed #2a3a58;border-radius:12px;padding:26px;text-align:center;color:#6f83a3;font-size:13px;">
+画像を挿入 → <b style="color:#8aa0c2;">docs/images/diffuser.jpg</b>（素のLEDと拡散後）
+</div>
+<p style="margin:0 0 12px;">
+WS2812Bをむき出しのまま光らせると、60個の点にしか見えません。光を「水」に見せるには、光を拡散させる必要があります。
+そこで、別の部品を足すのではなく、<strong style="color:#fff;">拡散板を蓋に印刷で埋め込みました</strong>。
+Bambu Lab H2Cで2色印刷を1回するだけで、黒い本体に薄い白の輪が入ります。部品の追加も、はめ込みも、隙間の調整も要りません。
+</p>
+<p style="margin:0;">
+拡散板を入れると決めたことで、ファームウェアも変えることになりました。拡散板を通すと、粒の柔らかい縁どうしがにじんで混ざり、粒が1つの物体に見えなくなります。
+そこで粒の光り方を、<strong style="color:#fff;">中心はほぼ最大の明るさのまま、縁で一気に暗くなる</strong>形に作り変えました。
+ハードの決定がソフトを変えたわけです。このハードとソフトの行き来が、今回の製作でいちばん気に入っているところです。
+</p>
+</div>
+<div style="background:#0c1424;border:1px solid #1b2740;border-left:3px solid #48BCFF;border-radius:14px;padding:22px 20px;margin:0 0 14px;">
+<h3 style="margin:0 0 10px;color:#dff1ff;font-size:19px;font-weight:800;">振り回しても落ちない蓋</h3>
+<div style="margin:0 0 14px;background:#0a0f1a;border:1px dashed #2a3a58;border-radius:12px;padding:26px;text-align:center;color:#6f83a3;font-size:13px;">
+画像を挿入 → <b style="color:#8aa0c2;">picture/pp_magnet.jpg</b>（蓋を外すと中の電子部品にすぐ触れる）
+</div>
+<p style="margin:0;">
+このゲームでは、生き延びている間ずっと円盤を傾け、回し、振り続けます。蓋はその動きに耐えなければなりません。
+それでいて、中の電子部品に触りたいときには、すぐに外れてほしい。蓋とベースに埋めた<strong style="color:#fff;">8個のマグネット</strong>で、この両方を満たしています。
+ネジもツメも工具もありません。蓋は置くだけで吸い付き、激しく動かしても外れず、まっすぐ持ち上げれば外れます。
+</p>
+</div>
+<div style="background:#0c1424;border:1px solid #1b2740;border-left:3px solid #48BCFF;border-radius:14px;padding:22px 20px;margin:0 0 14px;">
+<h3 style="margin:0 0 10px;color:#dff1ff;font-size:19px;font-weight:800;">1台のコントローラだけで全部やっている<span style="color:#7488a4;font-size:14px;font-weight:600;">（Core2を選んだ理由）</span></h3>
+<p style="margin:0 0 12px;">
+センサー基板も、オーディオモジュールも、外部ディスプレイもありません。Core2のIMUが重力を読み取り、画面がスコアを表示し、
+スピーカーが音を鳴らします。ボタンはタッチパネルだけです。LEDへのデータは、Port Aから出る1本のGroveケーブルで送っています。
+</p>
+<p style="margin:0 0 12px;background:#160f14;border:1px solid #4a2530;border-radius:10px;padding:12px 14px;color:#ffd0c8;">
+Core2には<strong style="color:#ff8f7f;">振動モーターも内蔵</strong>されていて、これがCore2を選んだ理由のひとつです。
+敵に水滴を奪われるたびに、モーターの振動が手のひらに直接伝わります。命を落としたことを、目と耳だけでなく
+<strong style="color:#fff;">手でも感じられます</strong>。画面が切り替わるたびにも、同じモーターが軽く1回だけ震えます。
+音も振動も、キャリブレーション画面でオフにできます。
+</p>
+<p style="margin:0;">
+効果音もオリジナルです。カウントダウンも被弾もゲームオーバーも、電子音ではなく、鐘や木琴のような響きを本体の上で合成しています。
+</p>
+</div>
+<div style="margin:28px 0 14px;text-align:center;">
+<div style="display:inline-block;color:#7488a4;font-size:12px;font-weight:700;letter-spacing:.22em;border-top:1px solid #24334f;border-bottom:1px solid #24334f;padding:8px 18px;">
+SYSTEM ARCHITECTURE
+</div>
+</div>
+<div style="background:#0c1424;border:1px solid #1b2740;border-radius:16px;padding:24px 22px;margin:0 0 18px;">
+<h3 style="margin:0 0 14px;color:#48BCFF;font-size:21px;font-weight:800;">システム構成</h3>
+<p style="margin:0 0 16px;">
+電子部品は<strong style="color:#fff;">Core2とLEDリングの2つだけ</strong>で、その間をGroveケーブル1本でつないでいます。
+入力・処理・出力はすべてCore2が1台で受け持ち、LEDリングが主な表示になります。処理は次の3段で進みます。
+</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:0 0 18px;">
+<div style="flex:1 1 200px;background:#0a1120;border:1px solid #22314e;border-radius:12px;padding:14px 16px;">
+<div style="color:#48BCFF;font-size:12px;font-weight:800;letter-spacing:.14em;margin-bottom:6px;">① 入力</div>
+<div style="color:#e6eefb;font-weight:700;margin-bottom:4px;">傾き（重力）</div>
+<div style="color:#9fb2d0;font-size:13px;line-height:1.7;">プレイヤーが円盤を傾けると、Core2内蔵のIMU（加速度センサ）が重力の向きを読み取ります。</div>
+</div>
+<div style="flex:1 1 200px;background:#0a1120;border:1px solid #22314e;border-radius:12px;padding:14px 16px;">
+<div style="color:#48BCFF;font-size:12px;font-weight:800;letter-spacing:.14em;margin-bottom:6px;">② 処理</div>
+<div style="color:#e6eefb;font-weight:700;margin-bottom:4px;">Core2 ファームウェア</div>
+<div style="color:#9fb2d0;font-size:13px;line-height:1.7;">重力の向きから「最下点」を求めます。そのうえで、6つの水滴の物理（引力・粘性・反発）、敵の移動、当たり判定を毎フレーム計算します。</div>
+</div>
+<div style="flex:1 1 200px;background:#0a1120;border:1px solid #22314e;border-radius:12px;padding:14px 16px;">
+<div style="color:#48BCFF;font-size:12px;font-weight:800;letter-spacing:.14em;margin-bottom:6px;">③ 出力</div>
+<div style="color:#e6eefb;font-weight:700;margin-bottom:4px;">光・画面・音・振動</div>
+<div style="color:#9fb2d0;font-size:13px;line-height:1.7;">計算結果を、LEDリング、液晶、スピーカー、振動モーターの4つに出します。主な表示はLEDリングで、液晶にはスコアを出します。</div>
+</div>
+</div>
+<div style="margin:0 0 18px;background:#0a0f1a;border:1px dashed #2a3a58;border-radius:12px;padding:26px;text-align:center;color:#6f83a3;font-size:13px;">
+画像を挿入 → <b style="color:#8aa0c2;">docs/presentation/diagrams/01_system.png</b>（システム構成図）
+</div>
+<p style="margin:0 0 8px;color:#e6eefb;font-weight:700;">構成要素とつながり</p>
+<div style="overflow-x:auto;">
+<table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+<tbody>
+<tr>
+<td style="padding:10px 12px;border-bottom:1px solid #1c2942;color:#7cd0ff;font-weight:700;white-space:nowrap;vertical-align:top;">M5Stack Core2</td>
+<td style="padding:10px 12px;border-bottom:1px solid #1c2942;color:#c7d6ec;">コントローラ本体。IMUで重力を読み取り、物理と当たり判定を計算します。液晶・スピーカー・タッチパネル・振動モーターも内蔵しています。</td>
+</tr>
+<tr>
+<td style="padding:10px 12px;border-bottom:1px solid #1c2942;color:#7cd0ff;font-weight:700;white-space:nowrap;vertical-align:top;">WS2812B 60連リング</td>
+<td style="padding:10px 12px;border-bottom:1px solid #1c2942;color:#c7d6ec;">主な表示。Port Aの<b style="color:#e6eefb;">G33</b>（CoreS3ではG1）から1本のデータ線で動かし、水滴と敵を光で表示します。</td>
+</tr>
+<tr>
+<td style="padding:10px 12px;border-bottom:1px solid #1c2942;color:#7cd0ff;font-weight:700;white-space:nowrap;vertical-align:top;">白い拡散板</td>
+<td style="padding:10px 12px;border-bottom:1px solid #1c2942;color:#c7d6ec;">蓋に印刷した光学部品。60個の点の光を、ひと続きの「水」の光に見せます。電気配線はありません。</td>
+</tr>
+<tr>
+<td style="padding:10px 12px;border-bottom:1px solid #1c2942;color:#7cd0ff;font-weight:700;white-space:nowrap;vertical-align:top;">内蔵液晶</td>
+<td style="padding:10px 12px;border-bottom:1px solid #1c2942;color:#c7d6ec;">生存秒数・残機・敵の速さだけを表示します。<b style="color:#e6eefb;">位置は絶対に出しません</b>。プレイヤーが見るのはリングです。</td>
+</tr>
+<tr>
+<td style="padding:10px 12px;border-bottom:1px solid #1c2942;color:#7cd0ff;font-weight:700;white-space:nowrap;vertical-align:top;">スピーカー / 振動モーター</td>
+<td style="padding:10px 12px;border-bottom:1px solid #1c2942;color:#c7d6ec;">起動時に本体の上で合成した効果音を鳴らし、被弾や画面の切り替わりを振動で伝えます。</td>
+</tr>
+<tr>
+<td style="padding:10px 12px;color:#7cd0ff;font-weight:700;white-space:nowrap;vertical-align:top;">給電</td>
+<td style="padding:10px 12px;color:#c7d6ec;">リングにはPort Aの5V（AXP192の昇圧出力）から給電しています。USB直結より流せる電流が少ないので、明るさの上限を低めにしています。</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div style="background:#0c1424;border:1px solid #1b2740;border-radius:16px;padding:24px 22px;margin:0 0 18px;">
+<h3 style="margin:0 0 12px;color:#48BCFF;font-size:20px;font-weight:800;">動きの仕組み</h3>
+<p style="margin:0 0 12px;">
+水滴はそれぞれ、リングの上を動く独立した玉として計算しています。どの玉も最下点へ引かれ、固有の粘りで減速します。
+隣の玉とは反発するので、ひとつにまとまってしまうことはありません。粘りが少しずつ違うため、そろって動くこともありません。
+</p>
+<p style="margin:0 0 12px;">
+位置はLED番号ではなく<strong style="color:#fff;">角度で持っている</strong>ので、水滴はLEDとLEDの間にも止まれます。
+水滴が重なった部分では光が足し合わされ、その区間が明るくなります。本物の水滴が寄り集まって溜まるのと同じです。
+</p>
+<p style="margin:0;">
+<span style="color:#ff8f7f;font-weight:700;">赤い追跡者</span>も同じリングを走ります。追跡者はランダムな間隔で向きを変え、時間が経つほど速くなります。
+そのため、どのゲームもいつかは終わります。
+</p>
+<div style="margin:16px 0 0;background:#0a0f1a;border:1px dashed #2a3a58;border-radius:12px;padding:26px;text-align:center;color:#6f83a3;font-size:13px;">
+画像を挿入 → <b style="color:#8aa0c2;">docs/images/ui_screens.jpg</b>（5つの画面）
+</div>
+</div>
+<div style="background:linear-gradient(160deg,#0f1a30 0%,#0a1120 100%);border:1px solid #1b2740;border-radius:16px;padding:20px 22px;margin:20px 0 0;">
+<div style="color:#7488a4;font-size:12px;font-weight:700;letter-spacing:.14em;margin-bottom:10px;">LINKS</div>
+<div style="color:#c7d6ec;font-size:14px;line-height:2;">
+リポジトリ・STL：<a href="https://github.com/mattun1018/WaterDropSurvival" style="color:#6cc6ff;text-decoration:none;">github.com/mattun1018/WaterDropSurvival</a><br>
+動画：<a href="https://youtu.be/onYUEfmqdL8" style="color:#6cc6ff;text-decoration:none;">youtu.be/onYUEfmqdL8</a><br>
+ライセンス：MIT
+</div>
+</div>
+</div>
